@@ -414,6 +414,33 @@ Augenblick 1b has only 3 priors, all near 50%, so log-odds-weighting variants co
 
 **Design criteria** for the next human study, built from these results and the comparison, are in a shared doc: https://claude.ai/artifact/JKMveXXbmn1SiRV8HgtXSu
 
+## 2026-12-02: Item and test information
+
+**Method.** `main_probability_item_info.py` scores each candidate item by how well it tells two theories apart. The score is the expected log-likelihood ratio per trial, KL(P_A ‖ P_B), computed exactly from the predicted response distributions.
+- **The rival is refit first.** Rival B is refit to generator A's expected responses before scoring, so the score measures only what B cannot mimic (T-optimal design).
+- **Generator parameters:** each theory's fits to the 20 studies.
+- **Test assembly:** items are added greedily, favouring the worst-separated pairs, with at most 6 repeats per item. The rivals are then refit on the assembled test and the test is reassembled.
+- **Also reported:** a comparison with existing designs at the same length, and Fisher-information standard errors for one person's parameters.
+
+**Why the refit matters.** A first version compared rivals at their own fits to the same study instead. That made nested pairs look separable, because two fits to the same data extrapolate differently to new items.
+
+**Results** (135-item pool, 60 trials). Results are in `results/probability_updating/item_info/`.
+- **Assembled test:** median pair 30.6 nats per person, with 96 of 104 separable pairs reaching 3 nats.
+- **Existing designs at 60 trials:** 4.5–9.1 nats. Augenblick 1b is worst, the same ranking as in model recovery.
+- **What the assembled test uses:** only 99:1 signals across 10 priors, because near-certain beliefs separate the noise models best. As a result it cannot estimate weak/strong γ or β.
+- **Hardest pairs:** the two Bayesian samplers (275 trials to reach 3 nats), probability-scale noise against the samplers (125–170 trials), and weak/strong weighting against `llo_bias` (about 90 trials).
+- **Nested pairs:** six, separable only by the BIC penalty.
+
+**Estimation block (added the same day).** The test now reserves a block chosen to estimate one theory's parameters before the discrimination trials are added. The defaults are `--estimate weak_strong_evidence --estimate_trials 20`.
+- **Method.** Items are added greedily to maximise the Bayesian D-criterion: the sum over the 20 studies' parameter sets of log det of the Fisher information.
+- **The first version failed.** It took log det of the *averaged* Fisher matrix, so a few extreme studies dominated and the block used only 99:1 signals.
+- **The fixed block** spreads over |LLR| 0.2, 0.85, 1.4, 2.2 and 4.6, mostly at priors .9 and .95.
+
+**Final 60-trial test:**
+- **Information:** median pair 22.6 nats per person with the block, against 24.5 without it, an 8% cost. 96 of 104 separable pairs reach 3 nats.
+- **What the block buys:** one person's SE on γ falls from about 700 (unidentified) to 0.34, and on β from about 300 to 0.20. Weak/strong weighting versus `llo_bias` rises from 2.1 to 3.4 nats.
+- **Hardest pairs:** probability-scale noise against `llo_sampler` (about 470 trials) and the two Bayesian samplers (about 400 trials). At large sample sizes the samplers look like probability noise, so a motor-noise calibration task is needed to separate them.
+
 ---
 
 ## Open items / next steps

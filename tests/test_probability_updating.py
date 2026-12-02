@@ -361,3 +361,53 @@ def test_full_loop_collects_ground_truth_before_arbitration(tmp_path, monkeypatc
         assert obs.real_value is not None
         assert {p.label for p in obs.predicted_values} == {"pi_1", "pi_2"}
     assert "ground truth" in (run_dir / "designs.md").read_text()
+
+
+def test_item_information_refit_rival_mimics_nested_generator():
+    import main_probability_item_info as mii
+    th = {n: _load(n) for n in ("llo_bias", "weak_strong_evidence", "llo_sampler")}
+    params = {("llo_bias", "s"): {"alpha": 0.8, "beta": 0.5, "sigma": 0.6, "epsilon": 0.1, "round10": 0.1, "round5": 0.1},
+              ("weak_strong_evidence", "s"): {"alpha": 0.7, "beta": 0.6, "gamma": 0.6, "sigma": 0.5,
+                                              "epsilon": 0.1, "round10": 0.1, "round5": 0.1},
+              ("llo_sampler", "s"): {"alpha": 0.8, "beta": 0.5, "N": 15.0, "tau": 0.02, "epsilon": 0.1,
+                                     "round10": 0.1, "round5": 0.1}}
+    items = mii.item_pool([0.2, 0.5, 0.9], [0.6, 0.9, 0.99])
+    stim = mii.stimulus(items["prior"], items["log_lr"])
+    report = mii.ReportModel(step=1, rounding=True)
+    pred = mii.predictions(th, ["s"], params, stim, report)
+    pairs, info = mii.refit_information(th, ["s"], params, pred, stim, np.ones(len(items)), 1, workers=2)
+    per_trial = {p: info[i, 0].mean() for i, p in enumerate(pairs)}
+    assert (info >= 0).all()
+    # llo_bias is weak_strong_evidence with gamma = 1: the refit rival mimics it almost exactly
+    assert per_trial[("llo_bias", "weak_strong_evidence")] < 0.002
+    # the reverse, and sampling vs log-odds noise, are separable
+    assert per_trial[("weak_strong_evidence", "llo_bias")] > 0.005
+    assert per_trial[("llo_sampler", "llo_bias")] > 0.005
+
+
+def test_greedy_test_respects_repeat_cap():
+    import main_probability_item_info as mii
+    info = np.array([[1.0, 0.1, 0.0], [0.0, 0.1, 1.0]])
+    counts = mii.greedy_test(info, n_trials=8, max_repeats=3)
+    assert counts.sum() == 8 and counts.max() <= 3
+    assert counts[0] == 3 and counts[2] == 3          # each pair's best item used up to the cap
+    with pytest.raises(ValueError):
+        mii.greedy_test(info, n_trials=10, max_repeats=3)
+
+
+def test_estimation_block_spreads_evidence_strengths():
+    import main_probability_item_info as mii
+    th = {"weak_strong_evidence": _load("weak_strong_evidence")}
+    params = {("weak_strong_evidence", s): {"alpha": 0.8, "beta": b, "gamma": g, "sigma": 0.6, "epsilon": 0.1,
+                                            "round10": 0.1, "round5": 0.1}
+              for s, b, g in (("s1", 0.6, 0.6), ("s2", 0.8, 0.8))}
+    items = mii.item_pool([0.2, 0.5, 0.8], [0.55, 0.7, 0.9, 0.99])
+    stim = mii.stimulus(items["prior"], items["log_lr"])
+    report = mii.ReportModel(step=1, rounding=True)
+    counts = mii.estimation_block(th, ["s1", "s2"], params, stim, report, ["weak_strong_evidence"],
+                                  n_trials=16, max_repeats=4)
+    assert counts.sum() == 16 and counts.max() <= 4
+    strengths = set(np.round(np.abs(items["log_lr"][counts > 0]), 2)) - {0.0}
+    assert len(strengths) >= 3                       # curvature needs several evidence strengths
+    se = mii.fisher_se(th["weak_strong_evidence"], params[("weak_strong_evidence", "s1")], stim, counts, report)
+    assert np.isfinite(se["gamma"]) and se["gamma"] < 1.0
