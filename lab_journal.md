@@ -390,6 +390,30 @@ The paper never applies the model to prior-plus-evidence updating tasks and has 
 
 **Assessment.** The paper's machinery is specified completely, but its link to these tasks is our assumption. Here it behaves like a conservatism model whose sampling noise lives in the evidence term. Its distinctive, testable prediction is that sampling is split by how rare the evidence is, which makes conservatism grow with evidence strength while leaving the prior untouched. A design that crosses extreme priors with strong evidence would separate it from `llo_sampler`, which compresses the prior too.
 
+## 2026-12-02: Model recovery on the human study designs
+
+**Method.** `main_probability_recovery.py` takes five real designs, each subsampled to about 3,000 trials so they are compared at equal cost. For each design, each of the 11 theories simulates data with its best-fitting parameters for that study, including the rounding stage and response scale, twice. All 11 theories are then fit to each simulated dataset and the winner is picked by BIC. Results are in `results/probability_updating/recovery/`.
+
+**Results.** Mean recovery is 0.78.
+
+| Design | Recovery |
+|---|---|
+| Enke & Graeber A | 0.91 |
+| Xie & Hayes 3 | 0.91 |
+| Tappin S2 | 0.82 |
+| Möbius main | 0.82 |
+| Augenblick 1b | 0.45 |
+
+Augenblick 1b has only 3 priors, all near 50%, so log-odds-weighting variants collapse into Bayes or probability-noise models.
+
+**Systematic failures.**
+- **The Bayesian sampler is never recovered.** Its fitted parameters give it many samples and motor noise τ around 0.1, which swamps the binomial noise, so it is read as `linear_compression`.
+- **`weak_strong_evidence` is read as `llo_bias`** on Möbius, which has one evidence strength, and on Tappin S2.
+
+**Margins.** Most correct recoveries win only by the BIC penalty, about 0.0027 per trial, because the more complex theories nest the true one. Pairs that differ in kind, such as `llo_sampler` vs the others and compression with log-odds noise, separate by 0.012–0.15 per trial.
+
+**Design criteria** for the next human study, built from these results and the comparison, are in a shared doc: https://claude.ai/artifact/JKMveXXbmn1SiRV8HgtXSu
+
 ---
 
 ## Open items / next steps
