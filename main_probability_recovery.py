@@ -17,6 +17,10 @@ Outputs (under --out_dir, default results/probability_updating/recovery/):
 Usage:
   uv run python main_probability_recovery.py                       # default designs
   uv run python main_probability_recovery.py --groups enke_graeber2023/A_beliefs --reps 2
+  # a new design (e.g. the item-information test): each simulated person does every row
+  # `trials` times; generating parameters come from each study in --groups
+  uv run python main_probability_recovery.py --design_csv results/probability_updating/item_info/selected_test.csv \
+      --n_subjects 50 --out_dir results/probability_updating/recovery_assembled_test
 """
 
 from __future__ import annotations
@@ -61,6 +65,17 @@ def study_design(trials: pd.DataFrame, group: str, max_trials: int, seed: int) -
     n_keep = min(len(subjects), max(int(round(max_trials / per_subject)), 10))
     keep = np.random.default_rng(seed).choice(subjects, size=n_keep, replace=False)
     return d[d["subject_id"].isin(keep)].reset_index(drop=True)
+
+
+def item_design(items: pd.DataFrame, n_subjects: int, label: str) -> pd.DataFrame:
+    """Every simulated person does each item `trials` times (default once); objective priors."""
+    reps = items["trials"].astype(int) if "trials" in items else pd.Series(1, index=items.index)
+    one = items.loc[items.index.repeat(reps), ["prior", "log_lr"]].reset_index(drop=True)
+    lo = np.log(one["prior"]) - np.log1p(-one["prior"])
+    one = one.assign(prior_is_objective=1.0, n_signals=1.0, signal_dir=np.sign(one["log_lr"]),
+                     bayes=1.0 / (1.0 + np.exp(-(lo + one["log_lr"]))))
+    design = pd.concat([one.assign(subject_id=f"{label}:{k}") for k in range(n_subjects)], ignore_index=True)
+    return design.assign(dataset=label, study="sim", group=label)
 
 
 def simulate(theory, params: dict, design: pd.DataFrame, report: ReportModel, seed: int) -> pd.DataFrame:
@@ -160,6 +175,10 @@ def main() -> None:
     ap.add_argument("--fits", type=Path, default=FITS)
     ap.add_argument("--data", type=Path, default=COMBINED)
     ap.add_argument("--max_trials", type=int, default=3000)
+    ap.add_argument("--design_csv", type=Path,
+                    help="items to test instead of the studies' own designs (prior, log_lr, optional trials); "
+                         "--groups then only supplies the generating parameters")
+    ap.add_argument("--n_subjects", type=int, default=50, help="simulated people for --design_csv")
     ap.add_argument("--reps", type=int, default=1)
     ap.add_argument("--n_starts", type=int, default=2)
     ap.add_argument("--n_screen", type=int, default=32)
@@ -176,20 +195,34 @@ def main() -> None:
     done = pd.read_csv(out_csv) if out_csv.exists() else pd.DataFrame()
     done_keys = set(zip(done.get("group", []), done.get("generator", []), done.get("rep", [])))
 
+    # Rounding rates for parameter sets fitted without the rounding stage (10-point scales).
+    fitted = [json.loads(p) for p in fits["params"]]
+    rates = pd.DataFrame([p for p in fitted if "round10" in p])[["round10", "round5"]].median()
+    custom = pd.read_csv(args.design_csv) if args.design_csv else None
+
     jobs = []
     for gi, group in enumerate(args.groups):
-        design = study_design(trials, group, args.max_trials, args.seed + gi)
-        report = ReportModel.for_data(trials[trials["group"] == group])
+        if custom is None:
+            label = group
+            design = study_design(trials, group, args.max_trials, args.seed + gi)
+            report = ReportModel.for_data(trials[trials["group"] == group])
+        else:
+            label = f"{args.design_csv.stem} @ {group} parameters"
+            design = item_design(custom, args.n_subjects, args.design_csv.stem)
+            report = ReportModel(step=1, rounding=True)
         for gen in names:
             row = fits[(fits["group"] == group) & (fits["theory"] == gen)]
             if row.empty:
                 print(f"skip {group} {gen}: no fit")
                 continue
+            params = json.loads(row["params"].iat[0])
+            if report.rounding:
+                params = {**{k: float(rates[k]) for k in ("round10", "round5")}, **params}
             for rep in range(args.reps):
-                if (group, gen, rep) in done_keys:
+                if (label, gen, rep) in done_keys:
                     continue
                 seed = args.seed + 1000 * gi + 37 * names.index(gen) + rep
-                jobs.append((group, gen, rep, names, design, json.loads(row["params"].iat[0]),
+                jobs.append((label, gen, rep, names, design, params,
                              report.step, report.rounding, args.n_starts, args.n_screen, seed))
     print(f"{len(jobs)} simulated datasets x {len(names)} fits, {args.workers} workers -> {out_csv}")
 

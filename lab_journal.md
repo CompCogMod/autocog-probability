@@ -441,6 +441,19 @@ Augenblick 1b has only 3 priors, all near 50%, so log-odds-weighting variants co
 - **What the block buys:** one person's SE on γ falls from about 700 (unidentified) to 0.34, and on β from about 300 to 0.20. Weak/strong weighting versus `llo_bias` rises from 2.1 to 3.4 nats.
 - **Hardest pairs:** probability-scale noise against `llo_sampler` (about 470 trials) and the two Bayesian samplers (about 400 trials). At large sample sizes the samplers look like probability noise, so a motor-noise calibration task is needed to separate them.
 
+**Recovery check on the assembled test.** `main_probability_recovery.py --design_csv` simulated 50 people × 60 trials with the same five studies' parameters and 2 replications. Results are in `results/probability_updating/recovery_assembled_test/`.
+- **Recovery is 0.79**, against 0.78 for the studies' own designs at 3,000 trials.
+- **Margins roughly double** for models that differ in kind:
+  - `compression_logodds_noise`: −0.060 → −0.118 per trial;
+  - `llo_sampler`: −0.013 → −0.030;
+  - `weak_strong_evidence`: −0.018 → −0.024;
+  - `memory_index_sampler`: −0.017 → −0.022.
+- **Gains:** `weak_strong_evidence` is recovered with Möbius parameters, and Augenblick-parameter recovery rises from 0.45 to 0.59.
+- **Remaining errors are parameter-limited, not design-limited.** At some studies' fitted parameters a model nearly reduces to a simpler one: samplers with large N look like probability noise, and the Bayesian sampler looks like linear compression. The margin is then about the BIC penalty.
+- **The study average hides weak spots.** Because items were chosen for the 20-study average, a few single-study cases got worse, e.g. `memory_index_sampler` with Xie & Hayes parameters.
+
+**Next:** choose items for the worst-case study rather than the average, and add a motor-noise calibration task to the design.
+
 ---
 
 ## Open items / next steps
