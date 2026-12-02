@@ -322,6 +322,35 @@ Note: `--n_rounds` counts *additional* rounds when resuming. `--n_rounds 3` ther
 2. **Penalise complexity** in the arbiter or generator scoring, e.g. by the number of parameters or by cross-validated fit.
 3. **Ask for metrics that keep the design's structure,** e.g. the slope of median log-odds against |LLR| at prior 50% rather than a pooled ratio. Alternatively, let a design carry several metrics.
 
+## 2026-12-02: Möbius (2022) and Loibl & Leuders (2025) added
+
+Both were downloaded by hand and converted to the shared format: `scripts/convert_data/{mobius2022,loibl2025}.py`, with notes in `data/processed/notes/`. The full combined file now has **104,412 rows from 9,951 subjects**.
+
+**Möbius et al. (2022): fully usable, 4,542 rows.**
+- main: 1,058 subjects updating about their own quiz rank. Each gets 4 signals that are correct with probability 0.75.
+- robot: 78 subjects doing the same task about a robot's rank, as a non-ego control.
+- Our chained Bayesian posteriors match the authors' `totalbayes` to within 1e-7.
+- Updating is strongly conservative: after a good signal, +0.06 compared with +0.21 for Bayes; after a bad one, −0.04 compared with −0.19.
+- 37% of updates are zero.
+- Like Buser, Hill and Tappin, the study uses subject-reported priors.
+
+**Loibl & Leuders (2025): converted, but not usable for fitting yet; 1,214 rows.**
+- 3 studies with 192 subjects; framing (proportions vs. probabilities) varies between subjects.
+- The cases were presented as bar charts without numbers, and the prior and likelihood values behind the bars are not in the data, the codebook or the CogSci 2024 paper.
+- The rows are kept, but `load_trials` skips them.
+- To use them, ask the authors for the per-case values and enter them in `TASK_PARAMS`.
+
+**Data terms.**
+- **Möbius:** the INFORMS files are for verifying the paper's results only; other use needs the authors' permission.
+- **Loibl & Leuders:** the PsychArchives files are under a Scientific Use License.
+
+Because of these terms, neither dataset is in the repository:
+- `combine.py` writes the full combined file to `all_datasets_full.csv.gz`, which is git-ignored and is what the fitting code loads when it is present.
+- The committed `all_datasets.csv.gz` excludes both datasets.
+- Collaborators need to download the raw files and rebuild the combined file to get them.
+
+**Not yet done:** refitting the theories (`main_probability_compare.py`) so that Möbius is included.
+
 ---
 
 ## Open items / next steps

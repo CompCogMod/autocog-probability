@@ -1,4 +1,9 @@
-"""Validate every per-dataset file and stack them into data/processed/all_datasets.csv.gz.
+"""Validate every per-dataset file and stack them into the combined files.
+
+- data/processed/all_datasets_full.csv.gz: every dataset (git-ignored; used by the
+  fitting code when present).
+- data/processed/all_datasets.csv.gz: without the datasets in RESTRICTED, whose terms
+  don't allow redistribution (committed).
 
 Usage (from repo root):
     uv run python scripts/convert_data/combine.py            # combine existing outputs
@@ -16,7 +21,10 @@ import pandas as pd
 from common import COLUMNS, PROCESSED, REPO, validate
 
 DATASETS = ["hill2017", "tappin2020", "buser2018", "augenblick2025",
-            "enke_graeber2023", "xie_hayes2022", "howe2022"]
+            "enke_graeber2023", "xie_hayes2022", "howe2022", "mobius2022", "loibl2025"]
+# Terms don't allow redistribution: kept out of the committed all_datasets.csv.gz and
+# written only to the git-ignored all_datasets_full.csv.gz (see data/README.md).
+RESTRICTED = {"mobius2022", "loibl2025"}
 
 
 def summarize(df: pd.DataFrame) -> pd.DataFrame:
@@ -63,13 +71,17 @@ def main() -> None:
     dup = allx.duplicated(key).sum()
     if dup:
         print(f"WARNING: {dup} duplicate {key} keys")
+    full = PROCESSED / "all_datasets_full.csv.gz"
+    allx.to_csv(full, index=False)
     out = PROCESSED / "all_datasets.csv.gz"
-    allx.to_csv(out, index=False)
+    public = allx[~allx["dataset"].isin(RESTRICTED)]
+    public.to_csv(out, index=False)
     summ = summarize(allx)
     summ.to_csv(PROCESSED / "summary.csv")
     with pd.option_context("display.width", 200, "display.max_columns", 20):
         print(summ)
-    print(f"\nwrote {out.relative_to(REPO)}: {len(allx)} rows")
+    print(f"\nwrote {full.relative_to(REPO)}: {len(allx)} rows (all datasets, git-ignored)")
+    print(f"wrote {out.relative_to(REPO)}: {len(public)} rows (without {', '.join(sorted(RESTRICTED))})")
 
 
 if __name__ == "__main__":

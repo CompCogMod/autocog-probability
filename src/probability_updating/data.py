@@ -16,7 +16,11 @@ import numpy as np
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
-COMBINED = REPO / "data" / "processed" / "all_datasets.csv.gz"
+PUBLIC_COMBINED = REPO / "data" / "processed" / "all_datasets.csv.gz"
+# Includes datasets whose terms don't allow redistribution (git-ignored; built locally
+# by scripts/convert_data/combine.py from the raw files). Used when present.
+FULL_COMBINED = REPO / "data" / "processed" / "all_datasets_full.csv.gz"
+COMBINED = FULL_COMBINED if FULL_COMBINED.exists() else PUBLIC_COMBINED
 
 N_BINS = 101
 GRID = np.linspace(0.0, 1.0, N_BINS)
