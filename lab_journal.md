@@ -351,6 +351,45 @@ Because of these terms, neither dataset is in the repository:
 
 **Not yet done:** refitting the theories (`main_probability_compare.py`) so that Möbius is included.
 
+## 2026-12-02: New theory from Bakhtin, Möbius & Niederle (2023), "A Memory Model of Belief Formation"
+
+**The paper.** A Bayesian agent estimates a statistic of a population by retrieving cases from memory one at a time, under a Dirichlet prior over subgroup shares. An *index* lets the agent target retrieval at one group, and the paper derives which group to sample:
+- **Theorem 2:** the split between groups depends on how much each group's share affects the answer (importance), how uncertain it is (variability), and how rare the relevant cases are (availability).
+- **Consequence:** finite samples leave beliefs biased toward the prior for the group that is undersampled.
+
+The paper never applies the model to prior-plus-evidence updating tasks and has no experiments.
+
+**Our mapping**, in `theories/probability_updating/memory_index_sampler.yaml`, tags mean_rule = likelihood_estimation and noise = sampling:
+- **The index is the hypothesis.** The prior P(H) is known exactly, because indexed group shares are known in the paper. The two likelihoods P(D|H) and P(D|¬H) are each estimated from retrieved cases with a Beta(a, a) prior; a = 1 is the paper's flat Dirichlet prior.
+- **The N retrieved cases are split by Theorem 2.** For a symmetric signal, each hypothesis is sampled in proportion to how rare the observed evidence is under it.
+- **The report** is Bayes' rule with the estimated likelihoods, plus reporting noise τ and a lapse rate ε.
+- **The evidence is one symmetric observation** with the stated LLR.
+
+**Predictions.**
+- Updating is conservative, and more so for stronger evidence. At a 50% prior with N = 30, the implied evidence weight falls from 0.88 to 0.55 as |LLR| goes from 0.4 to 4.6: strong evidence is learned from the few cases where it is common.
+- The prior is used exactly.
+- Spread in the evidence term is present even at extreme priors.
+- It cannot produce overreaction to weak evidence.
+
+**Fits.** The new theory was fitted to all 20 studies, and the 10 existing theories to the two Möbius studies. Results are merged into `results/probability_updating/comparison/`.
+
+**The new theory:**
+- **Wins 3 of 20 studies:**
+  - Augenblick 1b, by 0.008/trial;
+  - Tappin control, by 0.010/trial. There every LLR is 0, so it wins by putting spread around the reported prior.
+  - Xie & Hayes 1, by 0.003/trial.
+- **Comes 2nd** on Buser and 3rd on Augenblick 1a, Tappin S1 and Xie & Hayes 3.
+- **Loses clearly** where `weak_strong_evidence` wins (Enke & Graeber, Hill, Howe; 0.05–0.17/trial) and on Augenblick 2 (0.06).
+- **Summed loss over the 20 studies** is 1.13/trial, against 0.23 for log-odds weighting and 0.38 for weak/strong weighting. Its mean rule cannot produce the overweighting of weak evidence those studies show.
+- **Fitted N** is small (2–14) in most studies and at or near the bound of 100 in Augenblick and Xie & Hayes 1.
+
+**Möbius (new studies):**
+- **main** (n = 4,230): `llo_sampler` wins. `llo_bias` and `memory_index_sampler` trail by 0.016 and 0.022/trial.
+- **robot** (n = 312): `llo_bias` wins, with `weak_strong_evidence` tied.
+- **Overall tallies:** wins over 20 studies are weak_strong_evidence 6, llo_sampler 5, memory_index_sampler 3, llo_bias 2. By noise type: log-odds Gaussian 9, sampling 9, probability Gaussian 2.
+
+**Assessment.** The paper's machinery is specified completely, but its link to these tasks is our assumption. Here it behaves like a conservatism model whose sampling noise lives in the evidence term. Its distinctive, testable prediction is that sampling is split by how rare the evidence is, which makes conservatism grow with evidence strength while leaving the prior untouched. A design that crosses extreme priors with strong evidence would separate it from `llo_sampler`, which compresses the prior too.
+
 ---
 
 ## Open items / next steps

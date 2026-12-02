@@ -85,6 +85,23 @@ def test_sampler_mean_shrinks_toward_half():
     assert np.allclose(probs @ GRID, expected, atol=0.01)
 
 
+def test_memory_index_sampler_conservatism_grows_with_evidence_strength():
+    th = Theory.from_yaml(THEORY_DIR / "memory_index_sampler.yaml")
+    p = {"N": 30.0, "a": 1.0, "tau": 0.005, "epsilon": 0.0}
+    weights = []
+    for llr in (0.4, 1.1, 2.2, 4.6):
+        m = th.predict(p, {"prior": 0.5, "log_lr": llr}, None) @ GRID
+        weights.append(np.log(m / (1 - m)) / llr)
+    assert all(0 < w < 1 for w in weights)                 # likelihoods shrunk toward 1: conservative
+    assert all(np.diff(weights) < 0)                        # more so for stronger evidence
+    m0 = th.predict(p, {"prior": 0.8, "log_lr": 0.0}, None) @ GRID
+    assert abs(m0 - 0.8) < 0.01                             # the prior itself is used exactly
+    # a weaker Beta prior on the likelihoods (smaller a) means less shrinkage
+    weak = th.predict({**p, "a": 0.2}, {"prior": 0.5, "log_lr": 2.2}, None) @ GRID
+    strong = th.predict({**p, "a": 3.0}, {"prior": 0.5, "log_lr": 2.2}, None) @ GRID
+    assert weak > strong
+
+
 def test_experiment_simulate_canonical_columns():
     exp = _design()
     theory = Theory.from_yaml(THEORY_DIR / "bayesian_sampler.yaml")

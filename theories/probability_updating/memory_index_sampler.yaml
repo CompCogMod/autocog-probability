@@ -1,0 +1,83 @@
+name: "Memory model with a hypothesis index (Bakhtin, Möbius & Niederle 2023)"
+source: >-
+  Bakhtin, Mobius & Niederle (2023), "A Memory Model of Belief Formation" (working paper, Aug 5 2023).
+  Mechanism: sections 3-4 (Dirichlet prior over subgroup shares, one-at-a-time retrieval, an index
+  that targets retrieval, optimal limit allocation of Theorem 2 / eq. 13). The paper does not apply
+  the model to prior-plus-evidence updating tasks; the mapping below (index on the hypothesis,
+  evidence treated as one symmetric observation, plug-in estimate as in eq. 7) is ours.
+mean_rule: likelihood_estimation
+noise: sampling
+theory: |
+  The person forms the posterior by retrieving past cases from memory rather than by reading the evidence strength off the task. Memory holds cases tagged by the state (H or not-H) and by whether evidence like the current one occurred. The state is an index in the sense of Bakhtin, Mobius & Niederle: the person knows the base rate P(H) (the shares of the indexed groups are known) and can target retrieval at H cases or at not-H cases, but must learn how often the observed evidence occurs in each group, P(D|H) and P(D|not-H), from a finite sample of N retrieved cases.
+
+  Sampling is optimal for the statistic being estimated, f = P(H|D) = P(H)P(D|H) / [P(H)P(D|H) + P(not-H)P(D|not-H)]. By the paper's Theorem 2 (conditional full-index problem), the share of retrievals from H relative to not-H is |df/dP(D|H)| / |df/dP(D|not-H)| times sqrt[P(D|H)(1-P(D|H)) / (P(D|not-H)(1-P(D|not-H)))], which for a symmetric signal reduces to sampling each group in proportion to how rare the observed evidence is in it: n_H = N * P(D|not-H). Strong evidence is therefore estimated from very few cases in the group where it is common.
+
+  Each likelihood is estimated with a symmetric Beta(a, a) prior (the flat Dirichlet prior is a = 1): the estimate is (k + a) / (n + 2a), where k of the n retrieved cases in that group showed the evidence. The reported belief combines the known prior with the estimated likelihoods by Bayes' rule. The evidence is treated as one observation with P(D|H) = expit(log LR) and P(D|not-H) = expit(-log LR), which reproduces the stated likelihood ratio.
+
+  Predictions: likelihood ratios are shrunk toward 1 by the Beta prior, so updating is conservative, and more so for strong evidence, because strong evidence is learned from the few cases in which it is common; the prior is used exactly (no base-rate neglect from this mechanism); responses vary from trial to trial because each judgment rests on a fresh, finite sample, and the variability is in the evidence term, so it is present even when the prior is extreme; uninformative evidence still produces some spread around the prior. Non-integer N mixes the neighbouring integer sample sizes. A small motor/reporting noise tau smears reports onto the 0-100 scale, and a lapse rate epsilon gives occasional random reports.
+predict: |
+  def predict(parameters, stimulus, history):
+      # See bayes_noise.yaml for the stimulus / output contract.
+      from scipy.special import ndtr
+      from scipy.stats import binom
+      K = 101
+      scalar = np.ndim(stimulus["prior"]) == 0
+      prior = np.clip(np.atleast_1d(np.asarray(stimulus["prior"], dtype=float)), 1e-6, 1 - 1e-6)
+      llr = np.atleast_1d(np.asarray(stimulus["log_lr"], dtype=float)) * np.ones_like(prior)
+
+      N = float(parameters["N"])
+      a = float(parameters["a"])
+      tau = float(parameters["tau"])
+      eps = float(parameters["epsilon"])
+
+      # Reporting noise: grid point j -> response bins, with open outer bins.
+      grid = np.linspace(0.0, 1.0, K)
+      edges = (np.arange(K + 1) - 0.5) / (K - 1)
+      edges[0], edges[-1] = -np.inf, np.inf
+      smear = np.diff(ndtr((edges[None, :] - grid[:, None]) / tau), axis=1)   # (K, K)
+
+      def belief_hist(n_total, pr, l):
+          # Distribution of the reported belief on the grid for n_total retrieved cases.
+          q_h = 1.0 / (1.0 + np.exp(-l))          # P(D | H)
+          q_n = 1.0 / (1.0 + np.exp(l))           # P(D | not-H)
+          # Theorem 2: S(H)/S(not-H) = importance x variability; d f / d q_h : d f / d q_n = q_n : q_h.
+          ratio = (q_n / q_h) * np.sqrt(q_h * (1 - q_h) / (q_n * (1 - q_n)))
+          n_h = int(round(n_total * ratio / (1.0 + ratio)))
+          n_n = n_total - n_h
+          k_h = np.arange(n_h + 1)
+          k_n = np.arange(n_n + 1)
+          w = binom.pmf(k_h, n_h, q_h)[:, None] * binom.pmf(k_n, n_n, q_n)[None, :]
+          est_h = (k_h + a) / (n_h + 2.0 * a)
+          est_n = (k_n + a) / (n_n + 2.0 * a)
+          z = np.log(pr) - np.log1p(-pr) + np.log(est_h)[:, None] - np.log(est_n)[None, :]
+          v = (1.0 / (1.0 + np.exp(-z))).ravel() * (K - 1)
+          lo = np.clip(np.floor(v).astype(int), 0, K - 2)
+          frac = v - lo
+          w = w.ravel()
+          return (np.bincount(lo, w * (1 - frac), minlength=K)
+                  + np.bincount(lo + 1, w * frac, minlength=K))[:K]
+
+      n0 = max(int(np.floor(N)), 1)
+      mix = min(max(N - n0, 0.0), 1.0)
+      key = np.stack([np.round(prior, 8), np.round(llr, 8)], axis=1)
+      uniq, inv = np.unique(key, axis=0, return_inverse=True)
+      hists = np.empty((len(uniq), K))
+      for u, (pr, l) in enumerate(uniq):
+          h = belief_hist(n0, pr, l)
+          if mix > 0.0:
+              h = (1.0 - mix) * h + mix * belief_hist(n0 + 1, pr, l)
+          hists[u] = h
+      probs = (hists @ smear)[np.asarray(inv).reshape(-1)]
+
+      probs = (1.0 - eps) * probs + eps / K
+      probs = probs / probs.sum(axis=1, keepdims=True)
+      return probs[0] if scalar else probs
+policy: |
+  def policy(probabilities):
+      probabilities = probabilities / probabilities.sum()
+      return int(np.random.choice(len(probabilities), p=probabilities))
+parameters:
+  N: "[2.0, 100.0]"         # cases retrieved from memory per judgment
+  a: "[0.1, 5.0]"           # symmetric Beta(a, a) prior on each likelihood (a = 1: flat Dirichlet prior)
+  tau: "[0.005, 0.2]"       # motor / reporting noise in probability units
+  epsilon: "[0.0, 0.6]"     # lapse rate
