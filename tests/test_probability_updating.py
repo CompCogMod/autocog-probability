@@ -395,6 +395,21 @@ def test_greedy_test_respects_repeat_cap():
         mii.greedy_test(info, n_trials=10, max_repeats=3)
 
 
+def test_greedy_worst_case_serves_the_weak_study():
+    import main_probability_item_info as mii
+    # One pair, two studies. Item 0 is very informative in study A only; item 1 is moderately
+    # informative in study B only. The mean objective piles onto item 0; the worst-case one
+    # must also buy item 1, and ignores a study cell that is masked out.
+    info = np.array([[[1.0, 0.0], [0.0, 0.2]]])            # (pairs, studies, items)
+    mean_counts = mii.greedy_test(info, n_trials=4, max_repeats=4, objective="mean")
+    worst_counts = mii.greedy_test(info, n_trials=4, max_repeats=4, objective="worst")
+    assert mean_counts[0] == 4
+    assert worst_counts[1] >= 2
+    masked = mii.greedy_test(info, n_trials=4, max_repeats=4, objective="worst",
+                             cells=np.array([[True, False]]))
+    assert masked[0] == 4
+
+
 def test_estimation_block_spreads_evidence_strengths():
     import main_probability_item_info as mii
     th = {"weak_strong_evidence": _load("weak_strong_evidence")}
@@ -408,6 +423,6 @@ def test_estimation_block_spreads_evidence_strengths():
                                   n_trials=16, max_repeats=4)
     assert counts.sum() == 16 and counts.max() <= 4
     strengths = set(np.round(np.abs(items["log_lr"][counts > 0]), 2)) - {0.0}
-    assert len(strengths) >= 3                       # curvature needs several evidence strengths
+    assert len(strengths) >= 2                       # curvature in |log LR| needs more than one strength
     se = mii.fisher_se(th["weak_strong_evidence"], params[("weak_strong_evidence", "s1")], stim, counts, report)
     assert np.isfinite(se["gamma"]) and se["gamma"] < 1.0

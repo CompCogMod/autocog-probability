@@ -26,6 +26,8 @@ Pipeline:
   3. Greedy test assembly: add the item (repeats allowed) that most raises
      sum over ordered pairs of log(floor + test information), which favours the
      worst-separated pairs without stalling on pairs no item can separate.
+     `--objective worst` scores each pair at the study whose parameters separate it
+     least (maximin over the parameter population) instead of the mean over studies.
      Then refit the rivals on the assembled test and reassemble (`--iterations`).
   4. Comparison with existing human designs (their stimuli resampled to the
      same number of trials) and with the whole grid used evenly.
@@ -45,6 +47,7 @@ their resolution, not by any noise they may induce.
 Usage:
   uv run python main_probability_item_info.py
   uv run python main_probability_item_info.py --n_trials 80 --response_step 10
+  uv run python main_probability_item_info.py --objective worst --out_dir results/probability_updating/item_info_worst
 """
 
 from __future__ import annotations
@@ -145,23 +148,49 @@ def kl(p: np.ndarray, q: np.ndarray) -> np.ndarray:
 # ---------------------------------------------------------------------- test assembly
 
 def greedy_test(info: np.ndarray, n_trials: int, floor: float = 0.05, max_repeats: int | None = 6,
-                init: np.ndarray | None = None) -> np.ndarray:
+                init: np.ndarray | None = None, objective: str = "mean",
+                cells: np.ndarray | None = None) -> np.ndarray:
     """Counts per item maximising sum_pairs log(floor + test information), at most `max_repeats` per item.
 
-    `info` is (n_pairs, n_items): information per trial, already averaged over studies. `init`
-    holds trials already fixed (e.g. the estimation block); the test is filled up to `n_trials`.
+    `info` is (n_pairs, n_items), information per trial already averaged over studies, or
+    (n_pairs, n_studies, n_items). With 3-D info, `objective` says how studies are combined per pair:
+    "mean" averages them (the 2-D case); "worst" takes the study where the pair is least separated
+    (maximin over the parameter population). `cells` (n_pairs, n_studies) marks the (pair, study)
+    cells that count for "worst"; cells where the rival mimics the generator on every item should be
+    left out, since no item can separate them. `init` holds trials already fixed (e.g. the estimation
+    block); the test is filled up to `n_trials`.
     """
-    counts = np.zeros(info.shape[1], dtype=int) if init is None else init.astype(int).copy()
-    total = info @ counts
+    if info.ndim == 3 and objective == "mean":
+        info = info.mean(1)
+    if info.ndim == 3 and objective != "worst":
+        raise ValueError(f"unknown objective {objective!r}")
+    n_items = info.shape[-1]
+    counts = np.zeros(n_items, dtype=int) if init is None else init.astype(int).copy()
     cap = max_repeats if max_repeats else n_trials
-    if cap * info.shape[1] < n_trials:
-        raise ValueError(f"{info.shape[1]} items x {cap} repeats can't fill {n_trials} trials")
+    if cap * n_items < n_trials:
+        raise ValueError(f"{n_items} items x {cap} repeats can't fill {n_trials} trials")
+    if info.ndim == 2:
+        total = info @ counts
+        for _ in range(n_trials - int(counts.sum())):
+            gain = np.log(floor + total[:, None] + info).sum(0)
+            gain[counts >= cap] = -np.inf
+            i = int(np.argmax(gain))
+            counts[i] += 1
+            total += info[:, i]
+        return counts
+    if cells is None:
+        cells = np.ones(info.shape[:2], dtype=bool)
+    keep = cells.any(1)
+    info, cells = info[keep], cells[keep]
+    big = np.where(cells, 0.0, np.inf)[:, :, None]          # masked cells never the minimum
+    total = info @ counts                                     # (pairs, studies)
     for _ in range(n_trials - int(counts.sum())):
-        gain = np.log(floor + total[:, None] + info).sum(0)
+        worst = (total[:, :, None] + info + big).min(1)       # (pairs, items)
+        gain = np.log(floor + worst).sum(0)
         gain[counts >= cap] = -np.inf
         i = int(np.argmax(gain))
         counts[i] += 1
-        total += info[:, i]
+        total += info[:, :, i]
     return counts
 
 
@@ -277,15 +306,28 @@ def estimation_block(theories: dict[str, Theory], studies: list[str], params: di
 
 # ---------------------------------------------------------------------------- report
 
-def summarize_design(name: str, d: np.ndarray, threshold: float) -> dict:
+def worst_study(d: np.ndarray, cells: np.ndarray) -> np.ndarray:
+    """Per pair, information at the study where the pair is least separated (over `cells` only)."""
+    w = np.where(cells, d, np.inf).min(1)
+    return w[np.isfinite(w)]
+
+
+def summarize_design(name: str, d: np.ndarray, threshold: float, cells: np.ndarray | None = None) -> dict:
     mean = d.mean(1)
-    return {"design": name, "min pair": mean.min(), "10th pct pair": np.percentile(mean, 10),
-            "median pair": np.median(mean), f"pairs >= {threshold:g} nats": int((mean >= threshold).sum()),
-            "pairs": len(mean)}
+    out = {"design": name, "min pair": mean.min(), "10th pct pair": np.percentile(mean, 10),
+           "median pair": np.median(mean), f"pairs >= {threshold:g} nats": int((mean >= threshold).sum()),
+           "pairs": len(mean)}
+    if cells is not None:
+        w = worst_study(d, cells)
+        out["median worst study"] = np.median(w)
+        out[f"worst study >= {threshold:g}"] = int((w >= threshold).sum())
+        out["worst pairs"] = len(w)
+    return out
 
 
-def write_summary(out: Path, args, items, pairs, designs: dict[str, np.ndarray], selected: pd.DataFrame,
-                  mimic: list[tuple[str, str]], se: pd.DataFrame, item_sum: pd.DataFrame) -> None:
+def write_summary(out: Path, args, studies, items, pairs, designs: dict[str, np.ndarray], selected: pd.DataFrame,
+                  mimic: list[tuple[str, str]], se: pd.DataFrame, item_sum: pd.DataFrame,
+                  cells: np.ndarray) -> None:
     thr = args.threshold
     sep = np.array([p not in mimic for p in pairs])
     lines = ["# Item and test information", "",
@@ -297,13 +339,20 @@ def write_summary(out: Path, args, items, pairs, designs: dict[str, np.ndarray],
              f"{len(mimic)} of {len(pairs)} ordered pairs are left out of the statistics below: the rival "
              f"mimics the generator on every item in the pool (under {args.mimic_tol:g} nats per trial), "
              "because the generator is nested in it. Only the BIC penalty can favour the simpler model there.", "",
+             f"Items were chosen for the {args.objective} over studies' parameters"
+             + (" (each pair counted at the study where it is least separated)."
+                if args.objective == "worst" else "."), "",
              "## Test information by design", "",
+             "The worst-study columns take, for each pair, the study whose fitted parameters separate it "
+             "least, leaving out (pair, study) cells where the rival mimics the generator on every item.", "",
              "| design | smallest pair | 10th pct pair | median pair | pairs ≥ "
-             f"{thr:g} nats |", "|---|---|---|---|---|"]
+             f"{thr:g} nats | median worst study | worst study ≥ {thr:g} nats |",
+             "|---|---|---|---|---|---|---|"]
     for name, d in designs.items():
-        s = summarize_design(name, d[sep], thr)
+        s = summarize_design(name, d[sep], thr, cells[sep])
         lines.append(f"| {name} | {s['min pair']:.2f} | {s['10th pct pair']:.2f} | {s['median pair']:.2f} | "
-                     f"{s[f'pairs >= {thr:g} nats']}/{s['pairs']} |")
+                     f"{s[f'pairs >= {thr:g} nats']}/{s['pairs']} | {s['median worst study']:.2f} | "
+                     f"{s[f'worst study >= {thr:g}']}/{s['worst pairs']} |")
     lines += ["", "## Assembled test", "",
               f"Estimation block: {int(selected['estimation_block'].sum())} trials chosen to estimate "
               f"{', '.join(args.estimate) if args.estimate_trials else 'nothing'} (D-optimal); the rest "
@@ -313,14 +362,18 @@ def write_summary(out: Path, args, items, pairs, designs: dict[str, np.ndarray],
         bayes = 1 / (1 + math.exp(-(math.log(r.prior / (1 - r.prior)) + r.log_lr)))
         lines.append(f"| {r.item} | {r.prior:g} | {r.log_lr:+.2f} | {bayes:.3f} | {r.trials} | "
                      f"{r.estimation_block or ''} |")
-    test = designs["assembled test"].mean(1)
+    full = designs["assembled test"]
+    test = full.mean(1)
+    worst = np.where(cells, full, np.inf).min(1)
     lines += ["", "## Hardest pairs for the assembled test", "",
-              "| generator | rival | nats per person | trials to reach "
-              f"{thr:g} nats |", "|---|---|---|---|"]
+              "| generator | rival | nats per person (mean over studies) | trials to reach "
+              f"{thr:g} nats | worst study | nats there |", "|---|---|---|---|---|---|"]
     for i in [i for i in np.argsort(test) if sep[i]][:15]:
         per_trial = test[i] / args.n_trials
         need = f"{thr / per_trial:.0f}" if per_trial > 0 else "∞"
-        lines.append(f"| {pairs[i][0]} | {pairs[i][1]} | {test[i]:.2f} | {need} |")
+        ws = (f"{studies[int(np.argmin(np.where(cells[i], full[i], np.inf)))]} | {worst[i]:.2f}"
+              if np.isfinite(worst[i]) else "– | –")
+        lines.append(f"| {pairs[i][0]} | {pairs[i][1]} | {test[i]:.2f} | {need} | {ws} |")
     lines += ["", "## Most informative single items (summed over pairs, per trial)", "",
               "| item | summed information | smallest pair | hardest pair |", "|---|---|---|---|"]
     for r in item_sum.head(12).itertuples():
@@ -349,6 +402,8 @@ def main() -> None:
     ap.add_argument("--response_step", type=int, default=1, help="response resolution in percent")
     ap.add_argument("--threshold", type=float, default=3.0, help="nats per person counted as decisive")
     ap.add_argument("--floor", type=float, default=0.05, help="softening of the greedy objective (nats)")
+    ap.add_argument("--objective", choices=["mean", "worst"], default="mean",
+                    help="combine studies' parameters per pair by their mean or by the worst study")
     ap.add_argument("--max_repeats", type=int, default=6,
                     help="most trials of one item (disguised repeats); 0 = no cap")
     ap.add_argument("--compare_groups", nargs="*", default=DEFAULT_COMPARE,
@@ -382,18 +437,22 @@ def main() -> None:
     pairs, pool_info = refit_information(theories, studies, params, pred, stim, pool_w,
                                          args.response_step, args.workers)
     info = pool_info
+    # (pair, study) cells the rival can mimic on every item: nested there, no item separates them.
+    cells = pool_info.max(2) >= args.mimic_tol
     block = np.zeros(len(items), dtype=int)
     if args.estimate_trials and args.estimate:
         print(f"choosing {args.estimate_trials} trials to estimate {', '.join(args.estimate)} ...")
         block = estimation_block(theories, studies, params, stim, report, args.estimate,
                                  args.estimate_trials, args.max_repeats)
-    counts = greedy_test(info.mean(1), args.n_trials, args.floor, args.max_repeats, init=block)
+    counts = greedy_test(info, args.n_trials, args.floor, args.max_repeats, init=block,
+                         objective=args.objective, cells=cells)
     for it in range(args.iterations):
         print(f"iteration {it + 1}: refitting rivals on the assembled test ...")
         # A little weight on every item keeps the refit from exploiting items the test never uses.
         w = counts + 0.05 * args.n_trials / len(items)
         _, info = refit_information(theories, studies, params, pred, stim, w, args.response_step, args.workers)
-        new = greedy_test(info.mean(1), args.n_trials, args.floor, args.max_repeats, init=block)
+        new = greedy_test(info, args.n_trials, args.floor, args.max_repeats, init=block,
+                         objective=args.objective, cells=cells)
         if np.array_equal(new, counts):
             break
         counts = new
@@ -422,7 +481,8 @@ def main() -> None:
 
     designs = {"assembled test": design_information(info, counts)}
     if block.any():
-        free = greedy_test(info.mean(1), args.n_trials, args.floor, args.max_repeats)
+        free = greedy_test(info, args.n_trials, args.floor, args.max_repeats,
+                           objective=args.objective, cells=cells)
         designs["assembled test without estimation block"] = design_information(info, free)
     even = np.full(len(items), args.n_trials / len(items))
     _, even_info = refit_information(theories, studies, params, pred, stim, even, args.response_step, args.workers)
@@ -453,7 +513,7 @@ def main() -> None:
                             "value": float(np.median([params[(name, s)][k] for s in studies]))})
     se = pd.DataFrame(se_rows)
 
-    write_summary(args.out_dir, args, items, pairs, designs, selected, mimic, se, item_sum)
+    write_summary(args.out_dir, args, studies, items, pairs, designs, selected, mimic, se, item_sum, cells)
     print((args.out_dir / "summary.md").read_text().split("## Hardest pairs")[0])
     print(f"wrote {args.out_dir}/")
 

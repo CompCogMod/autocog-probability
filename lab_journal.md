@@ -454,6 +454,16 @@ Augenblick 1b has only 3 priors, all near 50%, so log-odds-weighting variants co
 
 **Next:** choose items for the worst-case study rather than the average, and add a motor-noise calibration task to the design.
 
+**Worst-case item selection.** `main_probability_item_info.py --objective worst` scores each model pair at the study whose fitted parameters separate it least (maximin over the 20 parameter sets). It leaves out (pair, study) cells where the rival mimics the generator on every item in the pool. Results are in `results/probability_updating/item_info_worst/` and, for recovery, `results/probability_updating/recovery_worst_test/`; the run took about 45 + 35 minutes.
+- **Information:** the median pair falls from 22.6 to 15.2 nats (mean over studies). The median pair at its worst study is 3.1 nats, against 1.7 for the whole grid used evenly and 0.3–1.4 for the existing designs.
+- **Recovery rises from 0.79 to 0.88** on the same 50 people × 60 trials, five parameter sets and 2 replications. Augenblick-parameter recovery: 0.59 → 0.86; Xie & Hayes 0.82 → 0.91; Möbius 0.86 → 0.91; Tappin 0.77 → 0.82; Enke & Graeber unchanged at 0.91.
+- **Fixed:** `bayes_sampler` 0.6 → 1.0, `llo_sampler` 0.8 → 1.0, `memory_index_sampler` 0.8 → 1.0. The memory model's margin at Xie & Hayes and Tappin parameters goes from 0.000 to −0.006 per trial.
+- **Still failing (near-nesting):** `bayesian_sampler` read as `linear_compression` (0.2 recovered), `llo_prob_noise` as `bayes_prob_noise` and `weak_strong_evidence` as `llo_bias` (0.8 each).
+- **Design:** still mostly 99:1 signals, but more conflict cells (prior .05 with strong evidence for, .95 with strong evidence against) and moderate signals at extreme priors.
+- **Housekeeping:** `test_estimation_block_spreads_evidence_strengths` had failed since it was committed (its toy pool gives 2 evidence strengths, not 3); the assertion now asks for 2. Run the tests with `uv run --with anthropic python -m pytest`, since plain `pytest` may not see `anthropic`.
+
+**Next:** adopt the worst-case test as the base design; add the motor-noise calibration task.
+
 ---
 
 ## Open items / next steps
