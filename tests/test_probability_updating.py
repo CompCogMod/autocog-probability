@@ -541,3 +541,27 @@ def test_reliability_recovers_known_between_person_spread():
     y[3] = -y[3] + 4.0
     b, _ = mr.huber_fit(X, y)
     assert abs(b[0] - 0.5) < 0.05
+
+
+def test_item_discrimination_partial_rank_correlation_and_leave_one_out():
+    import main_probability_item_discrimination as mid
+    rng = np.random.default_rng(2)
+    # A shared control drives both a and b: the partial correlation is about 0, the plain one is not
+    z = rng.normal(size=2000)
+    a, b = z + 0.5 * rng.normal(size=2000), z + 0.5 * rng.normal(size=2000)
+    assert mid.spearman(a, b) > 0.6
+    assert abs(mid.spearman(a, b, z)) < 0.1
+    # Leave-one-out β recovers each person's weight, and a strong-evidence item discriminates more
+    rows = []
+    for s in range(150):
+        beta = rng.uniform(0.2, 1.4)
+        for llr in (0.4, -0.4, 2.0, -2.0, 1.0, -1.0, 0.4, -2.0):
+            y = beta * llr + 0.3 * rng.normal()
+            rows.append({"subject_id": s, "prior": 0.5, "log_lr": llr, "response": 1 / (1 + np.exp(-y)),
+                         "bayes": 1 / (1 + np.exp(-llr)), "item_id": None, "round": 0, "true_beta": beta})
+    d = pd.DataFrame(rows)
+    loo = mid.leave_one_out(d, use_alpha=False)
+    assert np.corrcoef(loo["beta_rest"], d["true_beta"])[0, 1] > 0.9
+    it = mid.empirical_items(d, use_alpha=False, min_people=30)
+    it = it.set_index(it["abs_llr"].round(2))
+    assert it.loc[2.0, "discrimination"].max() > it.loc[0.4, "discrimination"].max()

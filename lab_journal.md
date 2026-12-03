@@ -620,6 +620,50 @@ This step starts the design question for the new study: a test of 30 or fewer it
 - **Dickinson (2025) Study 2** (503 people, 16 political-statement trials each) is the one new dataset in evid-reasoning's download script. The other five come from sources already here. It needs a login at openICPSR, so it is waiting on a manual download.
 - **The cross-domain question** (is conservatism stable across domains?) can be partly checked within Hill (ego-relevant vs political questions), Augenblick 1a (conditions) and Xie & Hayes 3 (tasks).
 
+### 2026-12-03 — Dickinson (2025) added; which items tell people apart?
+
+**Dickinson (2025) Study 2 added** (`scripts/convert_data/dickinson2025.py`).
+- **The study:** 503 people, four political statements in random order, each with a baseline report and then four TRUE/FALSE signals described as right 3 times in 4 (log LR ±1.10). Each report becomes the prior for the next.
+- **How it was converted:** the column mapping follows evid-reasoning's `harmonize_dickinson2025.R` (read, not run).
+  - Every report agrees with the survey export, and every signal is TRUE or FALSE.
+  - The unpaid practice statement is a separate study, `study2_practice`, as the authors also leave it out.
+  - Page-submit times are in `rt_sec`; statement order, ideology code and coded truth are in `extra`.
+- **Licence:** reported as CC BY 4.0 but not confirmed, so it is in `RESTRICTED`. It goes only into the git-ignored `all_datasets_full.csv.gz`.
+- **Data location:** the zip was in `data/raw/dickson2025/` and is now in `data/raw/dickinson2025/`; only the two Study 2 data files were extracted.
+- **Reliability of β:** mean β 0.46, τ 0.55, model-based reliability 0.89. Split-half is 0.68 at 16 trials and 0.80 projected to 30.
+- **Repeating the prior is common and trait-like:** 42% of trials, ICC 0.30, split-half 0.90.
+
+**Item discrimination for β** (`main_probability_item_discrimination.py`; results in `results/probability_updating/item_discrimination/`). For the short test: which items carry the most information about a person's evidence weight?
+
+**Method:**
+- **Empirical item-rest discrimination.** Each person's α and β are refitted leaving out one trial at a time.
+  - On the left-out trial, the signed update sign(log LR) × (reported log-odds − α_rest × prior log-odds) is a one-item measure of β.
+  - An item's discrimination is its rank correlation across people with β_rest, partialling out α_rest. α_rest and β_rest come from the same trials, so their errors are correlated; without the partial, this inflated or deflated items depending on the sign of their prior.
+  - Items are the dataset's item (or prior and evidence), the round and the log LR, answered by at least 30 people. That gives 624 items from 12 studies, Tappin excluded.
+- **Model-based information.** The Fisher information about β in one answer under each study's fitted `llo_strategy_mix`. Shortcut answers and lapses carry none, and answers squeezed against the ends of the scale carry little.
+
+**Findings:**
+- **A single item is a weak measure:** median discrimination is 0.15–0.36 by study. That is typical of single items and is why about 30 are needed.
+- **Stronger evidence discriminates better.**
+  - Empirically, median discrimination rises with |log LR|: 0.17 below 0.5, 0.21 at 0.5–1, 0.26 at 1–1.5, 0.25 at 1.5–2.2, and 0.36 above 2.2. The last bin has only 4 studies, mostly with several signals at once.
+  - In the model, information about β grows roughly with the square of the evidence strength. Relative to the best grid item, it is 0.10 at |log LR| 1.1 (75% accurate), 0.41 at 2.2 (90%) and about 0.9 at 3.4 (97%). The integrated answer moves by β × log LR against fixed log-odds noise.
+- **Direction relative to the prior hardly matters where the design isolates it.**
+  - Augenblick 1b, with strength matched, gives 0.33 against the prior and 0.30 with it; Enke & Graeber A gives 0.26 and 0.25. The model agrees (0.98 vs 0.86 even at |log LR| 3.4).
+  - The low pooled figure for "mostly against" items (0.11) comes from the chained designs (Hill, Dickinson). There, whether a signal opposes the prior depends on the person's own earlier answer, and only 4–6 such items exist per study.
+- **Moderate priors are slightly better than extreme ones.** Within studies, discrimination falls by 0.03 per SD of prior extremity (95% interval −0.07 to −0.01, bootstrapping studies).
+  - Neither the extremity of the Bayesian answer nor how often people repeat the prior on an item makes a reliable difference.
+  - A high repeat rate costs information in the model (relative info 0.10 above 35% vs 0.29 below 5%), but not visibly in the data.
+- **The model ranks the specific items only loosely.** The median rank correlation between model information and empirical discrimination across a study's items is about 0.2 (0.84 in Augenblick 1b, −0.36 in Hill 1). Per-item discrimination from 40–250 people is noisy (SE about 0.07–0.15), so the reliable signal is mainly evidence strength.
+
+**For the test design:**
+- **Use strong evidence.** Single signals of 85–97% accuracy, or several signals at once, with |log LR| of 2–3.5, rather than the 60–75% signals common in these studies.
+- **Use moderate priors** (about 20–80%), and mix evidence for and against the prior. Mixing costs nothing and keeps the Bayesian answer away from the ends of the scale.
+- **Caveat on very strong evidence.** The model's preference for it assumes constant log-odds noise. Whether people answer very strong evidence by jumping to 0/100, or with a different strategy, is checked in only a few studies (Enke & Graeber B, Xie & Hayes 2/3). The pilot should include a few such items.
+
+**Next:**
+- Choose a robust test (maximin over studies) for β with these item features. This also needs fitting the 13 theories to Dickinson so it can join the model view.
+- Cross-domain stability.
+
 ## Open items / next steps
 
 1. **Next design rounds.** The calibration is fixed (2026-11-26). Options:

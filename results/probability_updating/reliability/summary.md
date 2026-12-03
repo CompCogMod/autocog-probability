@@ -10,6 +10,7 @@ Per-person weights from regressing reported log-odds on prior log-odds and log L
 | augenblick2025/1b | 497 | 3 | 15 | 0.87 | 0.32 | 0.11 | 0.86 | 0.67 | 0.92 | 0.94 | 0.80 | 7 |  |
 | augenblick2025/2 | 495 | 5 | 16 | 0.71 | 0.39 | 0.25 | 0.65 | 0.37 | 0.75 | 0.82 | 0.53 | 27 |  |
 | buser2018/main | 297 | 0 | 18 | 0.35 | 0.23 | 0.13 | 0.73 | 0.57 | 0.79 | 0.85 | 0.69 | 21 |  |
+| dickinson2025/study2 | 494 | 9 | 16 | 0.46 | 0.55 | 0.15 | 0.89 | 0.68 | 0.94 | 0.96 | 0.80 | 5 |  |
 | enke_graeber2023/A_beliefs | 500 | 0 | 12 | 0.35 | 0.34 | 0.14 | 0.81 | 0.62 | 0.90 | 0.93 | 0.80 | 9 |  |
 | enke_graeber2023/A_beliefs_default | 108 | 0 | 12 | 0.20 | 0.17 | 0.09 | 0.74 | 0.65 | 0.86 | 0.90 | 0.82 | 13 |  |
 | enke_graeber2023/B_beliefs | 975 | 2 | 6 | 0.39 | 0.28 | 0.18 | 0.68 | – | 0.89 | 0.92 | – | 10 |  |
@@ -28,6 +29,7 @@ Per-person weights from regressing reported log-odds on prior log-odds and log L
 | augenblick2025/1b | 497 | 0.93 | 0.29 | 0.14 | 0.78 | 0.59 | 0.90 | 0.74 | 14 |
 | augenblick2025/2 | 493 | 0.78 | 0.33 | 0.11 | 0.85 | 0.76 | 0.94 | 0.86 | 7 |
 | buser2018/main | 297 | 0.87 | 0.17 | 0.10 | 0.73 | 0.39 | 0.84 | 0.52 | 23 |
+| dickinson2025/study2 | 497 | 0.88 | 0.19 | 0.08 | 0.82 | 0.32 | 0.92 | 0.47 | 11 |
 | enke_graeber2023/A_beliefs | 497 | 0.51 | 0.40 | 0.14 | 0.86 | 0.55 | 0.96 | 0.75 | 5 |
 | enke_graeber2023/A_beliefs_default | 108 | 0.70 | 0.28 | 0.11 | 0.82 | 0.62 | 0.94 | 0.80 | 7 |
 | enke_graeber2023/B_beliefs | 972 | 0.43 | 0.45 | 0.40 | 0.52 | – | 0.86 | – | 19 |
@@ -54,6 +56,9 @@ On trials where the shortcut's answer differs from the other strategies' answers
 | buser2018/main | repeat | 3899 | 0.270 | 0.83 | 0.20 | 0.80 | -0.11 | 0.22 |
 | buser2018/main | evidence | 3759 | 0.060 | 0.49 | 0.04 | 0.33 | 0.10 | -0.01 |
 | buser2018/main | half | 4248 | 0.055 | 0.53 | 0.04 | 0.58 | -0.03 | -0.01 |
+| dickinson2025/study2 | repeat | 6782 | 0.417 | 0.89 | 0.30 | 0.90 | -0.15 | 0.26 |
+| dickinson2025/study2 | evidence | 6669 | 0.008 | 0.10 | 0.01 | 0.02 | 0.10 | 0.08 |
+| dickinson2025/study2 | half | 7089 | 0.021 | 0.22 | 0.05 | 0.44 | 0.13 | 0.11 |
 | enke_graeber2023/A_beliefs | repeat | 3380 | 0.217 | 0.53 | 0.42 | 0.85 | -0.30 | -0.23 |
 | enke_graeber2023/A_beliefs | evidence | 3170 | 0.060 | 0.26 | 0.13 | 0.47 | 0.27 | 0.23 |
 | enke_graeber2023/A_beliefs | half | 4134 | 0.068 | 0.32 | 0.18 | 0.67 | -0.02 | 0.04 |
