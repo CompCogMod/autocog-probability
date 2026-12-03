@@ -4,41 +4,42 @@ Score: `cv_nll_per_trial` (lower is better). Fits are pooled per study; CV holds
 
 ## Ranking per study (difference from the best theory, per trial)
 
-| study | n | winner | bayes_noise | bayes_prob_noise | bayes_sampler | bayesian_sampler | compression_logodds_noise | linear_compression | llo_bias | llo_prob_noise | llo_repeat_prior | llo_sampler | memory_index_sampler | weak_strong_evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| augenblick2025/1a | 10488 | linear_compression | 0.0820 | 0.0297 | 0.0336 | 0.0029 | 0.0454 | **0** | 0.0748 | 0.0173 | 0.0316 | 0.0209 | 0.0049 | 0.0748 |
-| augenblick2025/1b | 7500 | bayesian_sampler | 0.0467 | 0.0135 | 0.0143 | **0** | 0.0477 | 0.0135 | 0.0471 | 0.0146 | 0.0451 | 0.0134 | 0.0035 | 0.0254 |
-| augenblick2025/2 | 8000 | llo_prob_noise | 0.1612 | 0.0555 | 0.0648 | 0.0047 | 0.0427 | 0.0007 | 0.0443 | **0** | 0.0383 | 0.0027 | 0.0596 | 0.0314 |
-| buser2018/main | 5346 | llo_repeat_prior | 0.3822 | 0.4237 | 0.4050 | 0.3467 | 0.3537 | 0.3588 | 0.0217 | 0.0189 | **0** | 0.0012 | 0.0088 | 0.0217 |
-| enke_graeber2023/A_beliefs | 6000 | llo_repeat_prior | 0.2819 | 0.2864 | 0.2652 | 0.1933 | 0.1747 | 0.2062 | 0.0665 | 0.1665 | **0** | 0.1064 | 0.1494 | 0.0585 |
-| enke_graeber2023/A_beliefs_default | 1296 | llo_repeat_prior | 0.7179 | 0.5512 | 0.4958 | 0.3171 | 0.1840 | 0.4527 | 0.0887 | 0.2788 | **0** | 0.1691 | 0.2372 | 0.0674 |
-| enke_graeber2023/B_beliefs | 5834 | llo_repeat_prior | 0.2688 | 0.1936 | 0.1883 | 0.0828 | 0.0576 | 0.1143 | 0.0581 | 0.1134 | **0** | 0.0877 | 0.1463 | 0.0331 |
-| hill2017/exp1 | 11527 | llo_repeat_prior | 0.7581 | 1.1920 | 0.8656 | 0.4016 | 0.7014 | 1.1920 | 0.2986 | 0.3725 | **0** | 0.5597 | 0.4259 | 0.2986 |
-| hill2017/exp2 | 3160 | llo_repeat_prior | 0.6472 | 1.0063 | 0.6945 | 0.3631 | 0.5856 | 1.0063 | 0.3320 | 0.3508 | **0** | 0.4996 | 0.4571 | 0.3188 |
-| howe2022/exp1 | 602 | weak_strong_evidence | 0.1220 | 0.1881 | 0.1866 | 0.0177 | 0.0017 | 0.0516 | 0.0003 | 0.0501 | 0.0033 | 0.0269 | 0.0492 | **0** |
-| howe2022/exp2 | 300 | llo_repeat_prior | 0.2188 | 0.2774 | 0.2766 | 0.0810 | 0.0430 | 0.0856 | 0.0084 | 0.0640 | **0** | 0.0389 | 0.0570 | 0.0084 |
-| howe2022/exp3 | 300 | linear_compression | 0.0552 | 0.0571 | 0.0572 | 0.0000 | 0.0158 | **0** | 0.0158 | 0.0000 | 0.0169 | 0.0000 | 0.0003 | 0.0158 |
-| mobius2022/main | 4230 | llo_repeat_prior | 0.9289 | 0.9592 | 0.9465 | 0.7239 | 0.7713 | 0.7396 | 0.1834 | 0.1878 | **0** | 0.1677 | 0.1896 | 0.1834 |
-| mobius2022/robot | 312 | llo_repeat_prior | 0.5573 | 0.6851 | 0.6611 | 0.5404 | 0.5391 | 0.5529 | 0.2183 | 0.2940 | **0** | 0.2400 | 0.2694 | 0.2183 |
-| tappin2020/S1 | 7872 | llo_sampler | 0.0337 | 0.0775 | 0.0216 | 0.0155 | 0.0183 | 0.0776 | 0.0245 | 0.0547 | 0.0116 | **0** | 0.0168 | 0.0245 |
-| tappin2020/S2 | 15872 | llo_repeat_prior | 0.2568 | 0.2808 | 0.2594 | 0.2113 | 0.2063 | 0.2228 | 0.0203 | 0.0478 | **0** | 0.0096 | 0.0476 | 0.0196 |
-| tappin2020/control | 8032 | llo_repeat_prior | 0.0423 | 0.0577 | 0.0243 | 0.0221 | 0.0301 | 0.0570 | 0.0365 | 0.0542 | **0** | 0.0164 | 0.0067 | 0.0365 |
-| xie_hayes2022/expt1 | 1970 | memory_index_sampler | 0.1009 | 0.0213 | 0.0217 | 0.0112 | 0.0201 | 0.0150 | 0.0815 | 0.0027 | 0.0783 | 0.0029 | **0** | 0.0332 |
-| xie_hayes2022/expt2 | 1784 | bayesian_sampler | 0.8562 | 0.5385 | 0.4778 | **0** | 0.1754 | 0.4983 | 0.2998 | 0.4798 | 0.2918 | 0.4337 | 0.3449 | 0.2373 |
-| xie_hayes2022/expt3 | 2420 | llo_sampler | 0.1238 | 0.0420 | 0.0373 | 0.0298 | 0.0533 | 0.0361 | 0.0546 | 0.0046 | 0.0501 | **0** | 0.0216 | 0.0411 |
+| study | n | winner | bayes_noise | bayes_prob_noise | bayes_sampler | bayesian_sampler | compression_logodds_noise | linear_compression | llo_bias | llo_prob_noise | llo_repeat_prior | llo_sampler | llo_strategy_mix | memory_index_sampler | weak_strong_evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| augenblick2025/1a | 10488 | llo_strategy_mix | 0.1842 | 0.1319 | 0.1357 | 0.1051 | 0.1475 | 0.1022 | 0.1770 | 0.1195 | 0.1337 | 0.1231 | **0** | 0.1071 | 0.1769 |
+| augenblick2025/1b | 7500 | llo_strategy_mix | 0.0669 | 0.0338 | 0.0346 | 0.0203 | 0.0680 | 0.0338 | 0.0674 | 0.0348 | 0.0654 | 0.0336 | **0** | 0.0238 | 0.0456 |
+| augenblick2025/2 | 8000 | llo_prob_noise | 0.1612 | 0.0555 | 0.0648 | 0.0047 | 0.0427 | 0.0007 | 0.0443 | **0** | 0.0383 | 0.0027 | 0.0365 | 0.0596 | 0.0314 |
+| buser2018/main | 5346 | llo_strategy_mix | 0.3886 | 0.4301 | 0.4115 | 0.3531 | 0.3601 | 0.3652 | 0.0281 | 0.0254 | 0.0065 | 0.0077 | **0** | 0.0153 | 0.0281 |
+| enke_graeber2023/A_beliefs | 6000 | llo_strategy_mix | 0.3310 | 0.3354 | 0.3142 | 0.2424 | 0.2237 | 0.2553 | 0.1155 | 0.2155 | 0.0490 | 0.1555 | **0** | 0.1985 | 0.1076 |
+| enke_graeber2023/A_beliefs_default | 1296 | llo_strategy_mix | 0.7292 | 0.5625 | 0.5071 | 0.3285 | 0.1953 | 0.4640 | 0.1000 | 0.2901 | 0.0113 | 0.1804 | **0** | 0.2485 | 0.0787 |
+| enke_graeber2023/B_beliefs | 5834 | llo_strategy_mix | 0.3113 | 0.2361 | 0.2308 | 0.1253 | 0.1001 | 0.1569 | 0.1006 | 0.1559 | 0.0425 | 0.1303 | **0** | 0.1888 | 0.0756 |
+| hill2017/exp1 | 11527 | llo_strategy_mix | 0.8503 | 1.2842 | 0.9579 | 0.4938 | 0.7937 | 1.2842 | 0.3908 | 0.4647 | 0.0922 | 0.6519 | **0** | 0.5182 | 0.3908 |
+| hill2017/exp2 | 3160 | llo_strategy_mix | 0.7449 | 1.1040 | 0.7922 | 0.4608 | 0.6834 | 1.1040 | 0.4297 | 0.4486 | 0.0977 | 0.5973 | **0** | 0.5548 | 0.4165 |
+| howe2022/exp1 | 602 | weak_strong_evidence | 0.1220 | 0.1881 | 0.1866 | 0.0177 | 0.0017 | 0.0516 | 0.0003 | 0.0501 | 0.0033 | 0.0269 | 0.0028 | 0.0492 | **0** |
+| howe2022/exp2 | 300 | llo_repeat_prior | 0.2188 | 0.2774 | 0.2766 | 0.0810 | 0.0430 | 0.0856 | 0.0084 | 0.0640 | **0** | 0.0389 | 0.0011 | 0.0570 | 0.0084 |
+| howe2022/exp3 | 300 | linear_compression | 0.0552 | 0.0571 | 0.0572 | 0.0000 | 0.0158 | **0** | 0.0158 | 0.0000 | 0.0169 | 0.0000 | 0.0169 | 0.0003 | 0.0158 |
+| mobius2022/main | 4230 | llo_strategy_mix | 0.9387 | 0.9690 | 0.9563 | 0.7338 | 0.7811 | 0.7494 | 0.1932 | 0.1976 | 0.0098 | 0.1775 | **0** | 0.1994 | 0.1932 |
+| mobius2022/robot | 312 | llo_strategy_mix | 0.6000 | 0.7277 | 0.7037 | 0.5830 | 0.5817 | 0.5955 | 0.2610 | 0.3366 | 0.0426 | 0.2826 | **0** | 0.3120 | 0.2610 |
+| tappin2020/S1 | 7872 | llo_sampler | 0.0337 | 0.0775 | 0.0216 | 0.0155 | 0.0183 | 0.0776 | 0.0245 | 0.0547 | 0.0116 | **0** | 0.0120 | 0.0168 | 0.0245 |
+| tappin2020/S2 | 15872 | llo_strategy_mix | 0.2612 | 0.2853 | 0.2638 | 0.2157 | 0.2108 | 0.2272 | 0.0248 | 0.0522 | 0.0045 | 0.0141 | **0** | 0.0520 | 0.0241 |
+| tappin2020/control | 8032 | llo_strategy_mix | 0.0430 | 0.0583 | 0.0249 | 0.0227 | 0.0307 | 0.0576 | 0.0371 | 0.0549 | 0.0007 | 0.0170 | **0** | 0.0073 | 0.0371 |
+| xie_hayes2022/expt1 | 1970 | memory_index_sampler | 0.1009 | 0.0213 | 0.0217 | 0.0112 | 0.0201 | 0.0150 | 0.0815 | 0.0027 | 0.0783 | 0.0029 | 0.0706 | **0** | 0.0332 |
+| xie_hayes2022/expt2 | 1784 | bayesian_sampler | 0.8562 | 0.5385 | 0.4778 | **0** | 0.1754 | 0.4983 | 0.2998 | 0.4798 | 0.2918 | 0.4337 | 0.2899 | 0.3449 | 0.2373 |
+| xie_hayes2022/expt3 | 2420 | llo_sampler | 0.1238 | 0.0420 | 0.0373 | 0.0298 | 0.0533 | 0.0361 | 0.0546 | 0.0046 | 0.0501 | **0** | 0.0417 | 0.0216 | 0.0411 |
 
 ## Wins
 
 - bayes_noise: 0 of 20 studies
 - bayes_prob_noise: 0 of 20 studies
 - bayes_sampler: 0 of 20 studies
-- bayesian_sampler: 2 of 20 studies
+- bayesian_sampler: 1 of 20 studies
 - compression_logodds_noise: 0 of 20 studies
-- linear_compression: 2 of 20 studies
+- linear_compression: 1 of 20 studies
 - llo_bias: 0 of 20 studies
 - llo_prob_noise: 1 of 20 studies
-- llo_repeat_prior: 11 of 20 studies
+- llo_repeat_prior: 1 of 20 studies
 - llo_sampler: 2 of 20 studies
+- llo_strategy_mix: 12 of 20 studies
 - memory_index_sampler: 1 of 20 studies
 - weak_strong_evidence: 1 of 20 studies
 
@@ -46,57 +47,57 @@ Score: `cv_nll_per_trial` (lower is better). Fits are pooled per study; CV holds
 
 | study | winner | logodds_gaussian | probability_gaussian | sampling |
 |---|---|---|---|---|
-| augenblick2025/1a | probability_gaussian | 0.0316 | **0** | 0.0029 |
-| augenblick2025/1b | sampling | 0.0254 | 0.0135 | **0** |
+| augenblick2025/1a | logodds_gaussian | **0** | 0.1022 | 0.1051 |
+| augenblick2025/1b | logodds_gaussian | **0** | 0.0338 | 0.0203 |
 | augenblick2025/2 | probability_gaussian | 0.0314 | **0** | 0.0027 |
-| buser2018/main | logodds_gaussian | **0** | 0.0189 | 0.0012 |
-| enke_graeber2023/A_beliefs | logodds_gaussian | **0** | 0.1665 | 0.1064 |
-| enke_graeber2023/A_beliefs_default | logodds_gaussian | **0** | 0.2788 | 0.1691 |
-| enke_graeber2023/B_beliefs | logodds_gaussian | **0** | 0.1134 | 0.0828 |
-| hill2017/exp1 | logodds_gaussian | **0** | 0.3725 | 0.4016 |
-| hill2017/exp2 | logodds_gaussian | **0** | 0.3508 | 0.3631 |
+| buser2018/main | logodds_gaussian | **0** | 0.0254 | 0.0077 |
+| enke_graeber2023/A_beliefs | logodds_gaussian | **0** | 0.2155 | 0.1555 |
+| enke_graeber2023/A_beliefs_default | logodds_gaussian | **0** | 0.2901 | 0.1804 |
+| enke_graeber2023/B_beliefs | logodds_gaussian | **0** | 0.1559 | 0.1253 |
+| hill2017/exp1 | logodds_gaussian | **0** | 0.4647 | 0.4938 |
+| hill2017/exp2 | logodds_gaussian | **0** | 0.4486 | 0.4608 |
 | howe2022/exp1 | logodds_gaussian | **0** | 0.0501 | 0.0177 |
 | howe2022/exp2 | logodds_gaussian | **0** | 0.0640 | 0.0389 |
 | howe2022/exp3 | probability_gaussian | 0.0158 | **0** | 0.0000 |
-| mobius2022/main | logodds_gaussian | **0** | 0.1878 | 0.1677 |
-| mobius2022/robot | logodds_gaussian | **0** | 0.2940 | 0.2400 |
+| mobius2022/main | logodds_gaussian | **0** | 0.1976 | 0.1775 |
+| mobius2022/robot | logodds_gaussian | **0** | 0.3366 | 0.2826 |
 | tappin2020/S1 | sampling | 0.0116 | 0.0547 | **0** |
-| tappin2020/S2 | logodds_gaussian | **0** | 0.0478 | 0.0096 |
-| tappin2020/control | logodds_gaussian | **0** | 0.0542 | 0.0067 |
+| tappin2020/S2 | logodds_gaussian | **0** | 0.0522 | 0.0141 |
+| tappin2020/control | logodds_gaussian | **0** | 0.0549 | 0.0073 |
 | xie_hayes2022/expt1 | sampling | 0.0201 | 0.0027 | **0** |
 | xie_hayes2022/expt2 | sampling | 0.1754 | 0.4798 | **0** |
 | xie_hayes2022/expt3 | sampling | 0.0411 | 0.0046 | **0** |
 
-Wins: logodds_gaussian 12, probability_gaussian 3, sampling 5
-Total difference per trial summed over studies: logodds_gaussian 0.352, probability_gaussian 2.554, sampling 1.610
+Wins: logodds_gaussian 14, probability_gaussian 2, sampling 4
+Total difference per trial summed over studies: logodds_gaussian 0.295, probability_gaussian 3.033, sampling 2.090
 
 ## Best theory per `mean_rule` (minimum over `noise`), difference per trial
 
 | study | winner | bayes | compression | likelihood_estimation | logodds_weighting | strategy_mixture | weak_strong_weighting |
 |---|---|---|---|---|---|---|---|
-| augenblick2025/1a | compression | 0.0297 | **0** | 0.0049 | 0.0173 | 0.0316 | 0.0748 |
-| augenblick2025/1b | compression | 0.0135 | **0** | 0.0035 | 0.0134 | 0.0451 | 0.0254 |
-| augenblick2025/2 | logodds_weighting | 0.0555 | 0.0007 | 0.0596 | **0** | 0.0383 | 0.0314 |
-| buser2018/main | strategy_mixture | 0.3822 | 0.3467 | 0.0088 | 0.0012 | **0** | 0.0217 |
-| enke_graeber2023/A_beliefs | strategy_mixture | 0.2652 | 0.1747 | 0.1494 | 0.0665 | **0** | 0.0585 |
-| enke_graeber2023/A_beliefs_default | strategy_mixture | 0.4958 | 0.1840 | 0.2372 | 0.0887 | **0** | 0.0674 |
-| enke_graeber2023/B_beliefs | strategy_mixture | 0.1883 | 0.0576 | 0.1463 | 0.0581 | **0** | 0.0331 |
-| hill2017/exp1 | strategy_mixture | 0.7581 | 0.4016 | 0.4259 | 0.2986 | **0** | 0.2986 |
-| hill2017/exp2 | strategy_mixture | 0.6472 | 0.3631 | 0.4571 | 0.3320 | **0** | 0.3188 |
-| howe2022/exp1 | weak_strong_weighting | 0.1220 | 0.0017 | 0.0492 | 0.0003 | 0.0033 | **0** |
+| augenblick2025/1a | strategy_mixture | 0.1319 | 0.1022 | 0.1071 | 0.1195 | **0** | 0.1769 |
+| augenblick2025/1b | strategy_mixture | 0.0338 | 0.0203 | 0.0238 | 0.0336 | **0** | 0.0456 |
+| augenblick2025/2 | logodds_weighting | 0.0555 | 0.0007 | 0.0596 | **0** | 0.0365 | 0.0314 |
+| buser2018/main | strategy_mixture | 0.3886 | 0.3531 | 0.0153 | 0.0077 | **0** | 0.0281 |
+| enke_graeber2023/A_beliefs | strategy_mixture | 0.3142 | 0.2237 | 0.1985 | 0.1155 | **0** | 0.1076 |
+| enke_graeber2023/A_beliefs_default | strategy_mixture | 0.5071 | 0.1953 | 0.2485 | 0.1000 | **0** | 0.0787 |
+| enke_graeber2023/B_beliefs | strategy_mixture | 0.2308 | 0.1001 | 0.1888 | 0.1006 | **0** | 0.0756 |
+| hill2017/exp1 | strategy_mixture | 0.8503 | 0.4938 | 0.5182 | 0.3908 | **0** | 0.3908 |
+| hill2017/exp2 | strategy_mixture | 0.7449 | 0.4608 | 0.5548 | 0.4297 | **0** | 0.4165 |
+| howe2022/exp1 | weak_strong_weighting | 0.1220 | 0.0017 | 0.0492 | 0.0003 | 0.0028 | **0** |
 | howe2022/exp2 | strategy_mixture | 0.2188 | 0.0430 | 0.0570 | 0.0084 | **0** | 0.0084 |
 | howe2022/exp3 | compression | 0.0552 | **0** | 0.0003 | 0.0000 | 0.0169 | 0.0158 |
-| mobius2022/main | strategy_mixture | 0.9289 | 0.7239 | 0.1896 | 0.1677 | **0** | 0.1834 |
-| mobius2022/robot | strategy_mixture | 0.5573 | 0.5391 | 0.2694 | 0.2183 | **0** | 0.2183 |
+| mobius2022/main | strategy_mixture | 0.9387 | 0.7338 | 0.1994 | 0.1775 | **0** | 0.1932 |
+| mobius2022/robot | strategy_mixture | 0.6000 | 0.5817 | 0.3120 | 0.2610 | **0** | 0.2610 |
 | tappin2020/S1 | logodds_weighting | 0.0216 | 0.0155 | 0.0168 | **0** | 0.0116 | 0.0245 |
-| tappin2020/S2 | strategy_mixture | 0.2568 | 0.2063 | 0.0476 | 0.0096 | **0** | 0.0196 |
-| tappin2020/control | strategy_mixture | 0.0243 | 0.0221 | 0.0067 | 0.0164 | **0** | 0.0365 |
-| xie_hayes2022/expt1 | likelihood_estimation | 0.0213 | 0.0112 | **0** | 0.0027 | 0.0783 | 0.0332 |
-| xie_hayes2022/expt2 | compression | 0.4778 | **0** | 0.3449 | 0.2998 | 0.2918 | 0.2373 |
-| xie_hayes2022/expt3 | logodds_weighting | 0.0373 | 0.0298 | 0.0216 | **0** | 0.0501 | 0.0411 |
+| tappin2020/S2 | strategy_mixture | 0.2612 | 0.2108 | 0.0520 | 0.0141 | **0** | 0.0241 |
+| tappin2020/control | strategy_mixture | 0.0249 | 0.0227 | 0.0073 | 0.0170 | **0** | 0.0371 |
+| xie_hayes2022/expt1 | likelihood_estimation | 0.0213 | 0.0112 | **0** | 0.0027 | 0.0706 | 0.0332 |
+| xie_hayes2022/expt2 | compression | 0.4778 | **0** | 0.3449 | 0.2998 | 0.2899 | 0.2373 |
+| xie_hayes2022/expt3 | logodds_weighting | 0.0373 | 0.0298 | 0.0216 | **0** | 0.0417 | 0.0411 |
 
-Wins: bayes 0, compression 4, likelihood_estimation 1, logodds_weighting 3, strategy_mixture 11, weak_strong_weighting 1
-Total difference per trial summed over studies: bayes 5.557, compression 3.121, likelihood_estimation 2.496, logodds_weighting 1.599, strategy_mixture 0.567, weak_strong_weighting 1.748
+Wins: bayes 0, compression 2, likelihood_estimation 1, logodds_weighting 3, strategy_mixture 13, weak_strong_weighting 1
+Total difference per trial summed over studies: bayes 6.036, compression 3.600, likelihood_estimation 2.975, logodds_weighting 2.078, strategy_mixture 0.470, weak_strong_weighting 2.227
 
 ## Parameter estimates
 
@@ -349,6 +350,31 @@ Total difference per trial summed over studies: bayes 5.557, compression 3.121, 
 | xie_hayes2022/expt1 | 1.04 | 0.73 | 200 | 0.13 | 0.234 |
 | xie_hayes2022/expt2 | 1.15 | 0.304 | 31.2 | 0.0244 | 0.335 | 0 | 0.0223 |
 | xie_hayes2022/expt3 | 0.799 | 0.469 | 9.4 | 0.0921 | 0.226 |
+
+### llo_strategy_mix
+
+| study | alpha | beta | sigma | rho_prior | rho_evidence | rho_half | epsilon | round10 | round5 |
+|---|---|---|---|---|---|---|---|---|---|
+| augenblick2025/1a | 2.21 | 0.45 | 0.594 | 0.0235 | 0.344 | 0.0279 | 0.137 | 0.196 | 0.467 |
+| augenblick2025/1b | 1.01 | 0.973 | 0.272 | 0.017 | 0.12 | 0.0009 | 0.182 | 0.294 | 0.33 |
+| augenblick2025/2 | 0.806 | 0.745 | 0.234 | 0.0377 | 0.0111 | 0.0031 | 0.153 | 0.0515 | 0.0702 |
+| buser2018/main | 1.01 | 0.349 | 0.358 | 0.119 | 0.0141 | 0.0163 | 0.134 | 0.273 | 0.668 |
+| enke_graeber2023/A_beliefs | 0.806 | 0.434 | 0.654 | 0.177 | 0.106 | 0.0422 | 0.257 | 0.184 | 0.679 |
+| enke_graeber2023/A_beliefs_default | 0.783 | 0.232 | 1 | 0.227 | 0.0318 | 0.0009 | 0.169 | 0.0695 | 0.407 |
+| enke_graeber2023/B_beliefs | 0.543 | 0.45 | 1.06 | 0.135 | 0.147 | 0.0091 | 0.196 | 0.275 | 0.738 |
+| hill2017/exp1 | 0 | 1.64 | 3.12 | 0.549 | 0.0306 | 0.0418 | 0 | 0.12 | 0.0048 |
+| hill2017/exp2 | 0 | 1.59 | 3.14 | 0.474 | 0.0406 | 0.0484 | 0 | 0.17 | 0.0287 |
+| howe2022/exp1 | 0.971 | 0.69 | 0.547 | 0.0064 | 0.024 | 0.0017 | 0.0508 | 0.0492 | 0.0089 |
+| howe2022/exp2 | 0.767 | 0.485 | 0.528 | 0.0235 | 0.0186 | 0.0105 | 0.0283 | 0.016 | 0 |
+| howe2022/exp3 | 2.21 | 0.738 | 0.535 | 0.0078 | 0 | 0.0122 | 0.0467 | 0.0221 | 0 |
+| mobius2022/main | 0.952 | 0.315 | 0.358 | 0.344 | 0.0138 | 0.0182 | 0.0812 | 0.141 | 0.505 |
+| mobius2022/robot | 1.06 | 0.446 | 0.573 | 0.266 | 0.0714 | 0.0471 | 0.125 | 0.0207 | 0.48 |
+| tappin2020/S1 | 0.994 | 0.68 | 1.01 | 0.0622 | 0.0001 | 0.0025 | 0.433 | 0.154 | 0.002 |
+| tappin2020/S2 | 0.939 | 0.177 | 0.78 | 0.0625 | 0.008 | 0.0162 | 0.262 | 0.102 | 0.0338 |
+| tappin2020/control | 0.932 | 2.75 | 0.59 | 0.106 | 0.0034 | 0.0028 | 0.207 | 0.117 | 0.0491 |
+| xie_hayes2022/expt1 | 0.736 | 0.707 | 1.33 | 0.0233 | 0.026 | 0.0302 | 0.0827 |
+| xie_hayes2022/expt2 | 0.818 | 0.294 | 1.23 | 0.0272 | 0.0057 | 0.0044 | 0.149 | 0 | 0.0149 |
+| xie_hayes2022/expt3 | 0.884 | 0.328 | 1.29 | 0.0352 | 0.0367 | 0.0398 | 0.172 |
 
 ### memory_index_sampler
 

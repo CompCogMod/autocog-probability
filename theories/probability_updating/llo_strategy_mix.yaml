@@ -1,0 +1,67 @@
+name: "Three shortcut strategies mixed with log-odds weighting"
+source: >-
+  Strategy-mixture accounts of Bayesian updating: the prior-only (POS) and evidence-only (EOS/ENS)
+  strategies of Loibl & Leuders (2025), base-rate neglect answers that equal the hit rate, and "50-50"
+  answers (Bruine de Bruin et al. 2000). Extends llo_repeat_prior after its fits (lab journal,
+  2026-12-03): Hill's integrating answers put no weight on the prior, which suggests a separate
+  evidence-only strategy.
+mean_rule: strategy_mixture
+noise: logodds_gaussian
+theory: |
+  On each trial the person uses one of four strategies. Three are shortcuts that put the answer on one number, with no response noise of their own:
+  - repeat the prior (share rho_prior): report the stated, or one's own reported, prior;
+  - evidence only (share rho_evidence): ignore the prior and report what the evidence says by itself, the posterior from a 50% prior, expit(log LR). For a single signal of accuracy q this is just q, the classic base-rate-neglect answer that equals the hit rate;
+  - fifty-fifty (share rho_half): report 50%, as people do when they feel unable to judge.
+  Otherwise (the remaining share) they integrate prior and evidence as in linear-in-log-odds weighting, posterior log-odds = alpha times prior log-odds + beta times log LR, reported with Gaussian noise sigma in log-odds. A lapse rate epsilon gives occasional random reports on top. Shortcut answers that are not whole percents are split between the two nearest whole percents. If the three shares add up to more than 0.95, they are scaled down to 0.95, so some integration always remains.
+
+  Predictions: up to three spikes per item (at the prior, at the evidence-alone value and at 50%) whose sizes do not depend on the evidence strength or the prior, around a log-odds-weighted, noisy integrated answer. The spikes coincide when the prior is 50% or the evidence is uninformative, so the shares are told apart only on items where prior, evidence alone and 50% differ. A population mixing prior-only and evidence-only answers looks, on average, like a compromise with weights well below 1 on both, so this theory and pure log-odds weighting can agree on mean answers while disagreeing sharply on their distribution. With rho_evidence = rho_half = 0 the theory is llo_repeat_prior; with all three shares 0 it is llo_bias.
+predict: |
+  def predict(parameters, stimulus, history):
+      # See bayes_noise.yaml for the stimulus / output contract.
+      from scipy.special import ndtr
+      K = 101
+      scalar = np.ndim(stimulus["prior"]) == 0
+      prior = np.clip(np.atleast_1d(np.asarray(stimulus["prior"], dtype=float)), 1e-6, 1 - 1e-6)
+      llr = np.atleast_1d(np.asarray(stimulus["log_lr"], dtype=float)) * np.ones_like(prior)
+      alpha = float(parameters["alpha"])
+      beta = float(parameters["beta"])
+      sigma = float(parameters["sigma"])
+      eps = float(parameters["epsilon"])
+      shares = np.array([float(parameters["rho_prior"]), float(parameters["rho_evidence"]),
+                         float(parameters["rho_half"])])
+      if shares.sum() > 0.95:
+          shares = shares * (0.95 / shares.sum())
+
+      # Integrate: log-odds weighting with Gaussian noise in log-odds.
+      mu = alpha * (np.log(prior) - np.log1p(-prior)) + beta * llr
+      edges = np.clip((np.arange(K + 1) - 0.5) / (K - 1), 0.0, 1.0)
+      with np.errstate(divide="ignore"):
+          z_edges = np.log(edges) - np.log1p(-edges)
+      probs = (1.0 - shares.sum()) * np.diff(ndtr((z_edges[None, :] - mu[:, None]) / sigma), axis=1)
+
+      # Shortcuts: a point answer, split between the two nearest whole percents.
+      rows = np.arange(len(prior))
+      for share, value in zip(shares, (prior, 1.0 / (1.0 + np.exp(-llr)), np.full_like(prior, 0.5))):
+          if share <= 0.0:
+              continue
+          v = np.clip(value, 0.0, 1.0) * (K - 1)
+          lo = np.clip(np.floor(v).astype(int), 0, K - 2)
+          frac = v - lo
+          np.add.at(probs, (rows, lo), share * (1.0 - frac))
+          np.add.at(probs, (rows, lo + 1), share * frac)
+
+      probs = (1.0 - eps) * probs + eps / K
+      probs = probs / probs.sum(axis=1, keepdims=True)
+      return probs[0] if scalar else probs
+policy: |
+  def policy(probabilities):
+      probabilities = probabilities / probabilities.sum()
+      return int(np.random.choice(len(probabilities), p=probabilities))
+parameters:
+  alpha: "[0.0, 3.0]"          # weight on prior log-odds when integrating (1 = Bayes)
+  beta: "[0.0, 3.0]"           # weight on evidence log LR when integrating (1 = Bayes)
+  sigma: "[0.05, 5.0]"         # response noise in log-odds units when integrating
+  rho_prior: "[0.0, 0.9]"      # share of repeat-the-prior answers
+  rho_evidence: "[0.0, 0.9]"   # share of evidence-only answers, expit(log LR)
+  rho_half: "[0.0, 0.9]"       # share of fifty-fifty answers
+  epsilon: "[0.0, 0.6]"        # lapse rate

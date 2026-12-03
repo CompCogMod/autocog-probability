@@ -541,6 +541,22 @@ Eight studies have per-trial RTs: Augenblick 1a/1b, Enke & Graeber A, Hill 1, Ta
 - The model-similarity, item-information and recovery analyses predate this theory and need rerunning to include it.
 - Where priors are self-reported (Tappin, Möbius), "repeating the prior" means repeating one's own earlier answer, so in Möbius it is non-updating across rounds.
 
+**Adding evidence-only and fifty-fifty shortcuts** (`llo_strategy_mix.yaml`). Besides repeating the prior (ρ_prior), a person may report the evidence alone, expit(log LR), which for one signal is its accuracy (ρ_evidence), or report 50% (ρ_half); otherwise they integrate as in `llo_bias`. If the shares sum to more than 0.95 they are scaled down to 0.95. With ρ_evidence = ρ_half = 0 it is `llo_repeat_prior`. Fitted on all 20 studies with 5-fold CV and 5 starts; the comparison now covers 13 theories.
+
+- **Wins 12 of 20 studies** and beats `llo_repeat_prior` in 18, by 0.58 nats per trial summed. It takes Augenblick 1a and 1b from `linear_compression` and the Bayesian sampler, by 0.10 and 0.02 per trial.
+- **Fitted shares:**
+  - Repeat the prior stays the main shortcut: Hill 0.55/0.47, Möbius 0.34/0.27, Enke & Graeber 0.14–0.23.
+  - Evidence only matters in Augenblick 1a (0.34) and 1b (0.12), Enke & Graeber A and B (0.11, 0.15) and Möbius robot (0.07).
+  - Fifty-fifty is small everywhere (at most 0.05).
+- **Caveat on evidence only:** with a 50% prior the evidence-only answer *is* the Bayesian answer. Augenblick 1a has only 50% priors and 1b has priors near 50%, so there the spike may be people computing Bayes exactly. An exact-Bayes shortcut would separate the two.
+- **Hill's integrators still ignore the prior** (α = 0, σ ≈ 3.1). Their answers are spread widely, not concentrated on the evidence-alone value (ρ_evidence = 0.03–0.04).
+- **By response time:**
+  - The fifty-fifty share falls with RT in Enke & Graeber (0.09 → 0.02 → 0.01).
+  - The repeat share falls in Hill (0.63/0.66 → 0.46) and Augenblick 1a (0.10 → 0.02).
+  - The evidence-only share is about flat in every study.
+  - The strategy mix has the best per-third fit in Augenblick, Enke & Graeber and Hill.
+- **The noise comparison changed, but unfairly.** With strategy theories included, log-odds noise wins 14 studies, sampling 4 and probability noise 2 (before: 9 / 9 / 2). Both strategy theories use log-odds noise for the integrating answers, so this partly credits the shortcuts to the noise type. The fair test adds the same shortcuts to a sampler (e.g. `llo_sampler` + shortcuts) and compares the two.
+
 ---
 
 ## Open items / next steps

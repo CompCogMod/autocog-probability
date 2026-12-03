@@ -168,6 +168,10 @@ def test_theories_carry_factorial_tags(path):
     # never taking the repeat-the-prior shortcut is plain log-odds weighting
     ("llo_repeat_prior", {"alpha": 0.8, "beta": 0.6, "sigma": 0.5, "rho": 0.0, "epsilon": 0.05},
      "llo_bias", {"alpha": 0.8, "beta": 0.6, "sigma": 0.5, "epsilon": 0.05}),
+    # without the evidence-only and fifty-fifty shortcuts, the strategy mix is repeat-the-prior
+    ("llo_strategy_mix", {"alpha": 0.8, "beta": 0.6, "sigma": 0.5, "rho_prior": 0.3, "rho_evidence": 0.0,
+                          "rho_half": 0.0, "epsilon": 0.05},
+     "llo_repeat_prior", {"alpha": 0.8, "beta": 0.6, "sigma": 0.5, "rho": 0.3, "epsilon": 0.05}),
 ])
 def test_hybrids_nest_their_special_cases(general, gen_params, special, spec_params):
     stim = _batch()
@@ -500,3 +504,19 @@ def test_repeat_prior_spike_does_not_depend_on_evidence():
     probs = th.predict(p, {"prior": 0.2, "log_lr": 3.0}, None)
     post = 1 / (1 + np.exp(-(np.log(0.2 / 0.8) + 0.7 * 3.0)))
     assert probs[20] > probs[30] and probs[int(round(post * 100))] > probs[40]
+
+
+def test_strategy_mix_spikes_at_prior_evidence_and_half():
+    th = _load("llo_strategy_mix")
+    p = {"alpha": 1.0, "beta": 1.0, "sigma": 0.3, "rho_prior": 0.2, "rho_evidence": 0.3, "rho_half": 0.1,
+         "epsilon": 0.0}
+    stim = {"prior": 0.2, "log_lr": float(np.log(0.9 / 0.1))}   # one 90%-accurate signal
+    probs = th.predict(p, stim, None)
+    base = th.predict({**p, "rho_prior": 0.0, "rho_evidence": 0.0, "rho_half": 0.0}, stim, None)
+    spikes = probs - 0.4 * base
+    assert spikes[20] == pytest.approx(0.2, abs=1e-6)     # the prior
+    assert spikes[90] == pytest.approx(0.3, abs=1e-6)     # the evidence alone: the signal's accuracy
+    assert spikes[50] == pytest.approx(0.1, abs=1e-6)     # fifty-fifty
+    # shares above 0.95 in total are scaled down, never below zero integration
+    big = th.predict({**p, "rho_prior": 0.9, "rho_evidence": 0.9, "rho_half": 0.9}, stim, None)
+    assert big[20] == pytest.approx(0.95 / 3 + 0.05 * base[20], abs=1e-6)
