@@ -559,6 +559,67 @@ Eight studies have per-trial RTs: Augenblick 1a/1b, Enke & Graeber A, Hill 1, Ta
 
 ---
 
+### 2026-12-03 — How reliably can one person's conservatism be measured?
+
+This step starts the design question for the new study: a test of 30 or fewer items that measures each person's updating conservatism. The question here is what the existing data say about how reliably that can be done. Script: `main_probability_reliability.py`; results in `results/probability_updating/reliability/`.
+
+**Method:**
+- **Per-person weights.** For each person, reported log-odds are regressed on prior log-odds and log LR, with no intercept (Grether 1980; as in Hill 2017 and Dickinson 2025).
+  - β is the evidence weight (1 = Bayes, below 1 = conservative) and α the prior weight. α is left out when a person's priors don't vary.
+  - The regression is Huber's, so an occasional flipped answer doesn't drive the fit, and reports are clipped to 1–99%.
+  - Each person's residual scale is shrunk toward the study's (5 trials' worth). People whose SE is over 5× the study median (near-collinear designs) are dropped and counted.
+- **Between-person spread τ.** Paule-Mandel random-effects estimate, which weights people by 1/(SE² + τ²).
+  - A trimmed method-of-moments version was biased low (a test with known τ = 0.3 gave 0.24). A MAD-based version broke on Hill, where a third of people sit at β = 0.
+- **Reliability.**
+  - *Model-based:* evid-reasoning's definition, 1 − mean posterior variance / τ².
+  - *Split-half:* β from odd and from even trials, rank-correlated across people (converted to Pearson's), with Spearman-Brown.
+  - The model-based figure assumes the linear model is right. Split-half also counts item differences between the halves, so it is the more conservative guide.
+- **Shortcuts as traits.** On trials where its answer differs from the others', each shortcut (repeat the prior; evidence only; 50%) is scored 0/1. Each gets an ICC, the split-half reliability of each person's rate, and its correlation with β.
+- **Excluded studies.** Möbius and Loibl & Leuders aren't used: one prior per round, or no per-person repeats. Tappin is flagged (†) and not used for conclusions, following evid-reasoning's decision to drop it (memory confound).
+
+**Reliability of β, the evidence weight:**
+
+| study | trials/person | τ | model-based | split-half | split-half at 30 trials |
+|---|---|---|---|---|---|
+| Augenblick 1a | 19 | 0.32 | 0.91 | 0.52 | 0.63 |
+| Augenblick 1b | 15 | 0.32 | 0.86 | 0.67 | 0.80 |
+| Augenblick 2 | 16 | 0.39 | 0.65 | 0.37 | 0.53 |
+| Buser | 18 | 0.23 | 0.73 | 0.57 | 0.69 |
+| Enke & Graeber A | 12 | 0.34 | 0.81 | 0.62 | 0.80 |
+| Enke & Graeber A, default | 12 | 0.17 | 0.74 | 0.65 | 0.82 |
+| Hill 1 | 12 | 1.08 | 0.87 | 0.47 | 0.69 |
+| Hill 2 | 8 | 1.12 | 0.81 | 0.29 | 0.60 |
+| Xie & Hayes 1 | 6 | 0.68 | 0.80 | 0.69 | 0.92 |
+| Xie & Hayes 2 | 8 | 0.08 | 0.61 | 0.65 | 0.87 |
+| Xie & Hayes 3 | 14 | 0.12 | 0.71 | 0.65 | 0.80 |
+
+- **People do differ in conservatism.**
+  - τ is 0.17–0.39 in the urn-style studies, against mean β of 0.2–0.9.
+  - In Hill, τ is about 1.1: a third of people never move (β = 0), while others overreact.
+- **Thirty trials of the kinds already run would give split-half reliability of about 0.8** (median 0.80, range 0.53–0.92). The model-based projection is higher (0.82–0.97).
+- **The gap between the two is largest in Hill** (0.87 vs 0.47). There, people mix prior-only and evidence-only answers, and a per-person regression on such a mixture is unstable.
+- **α, the prior weight, is about as reliable as β:** split-half 0.30–0.91, and 0.52–0.98 projected to 30 trials.
+
+**Shortcuts as traits:**
+- **Repeating the prior is a stable trait.** Where it is common (Buser, Enke & Graeber, Hill: 16–59% of eligible trials), its ICC is 0.20–0.42 and each person's rate has split-half reliability 0.70–0.85.
+- **It only partly overlaps with β.**
+  - In Enke & Graeber, people who repeat the prior more are more conservative on the other trials too (r = −0.23 and −0.44 without repeat trials).
+  - In Buser and Hill, the correlation is about 0 or slightly positive (+0.12 to +0.22).
+  - So the shortcut rate is a second dimension, not just extreme conservatism.
+- **Evidence-only answers are a trait where they occur:** Augenblick 1b (ICC 0.29, split-half 0.78) and Enke & Graeber B (0.31, 0.57).
+- **Answering 50% is a trait in Xie & Hayes 1 and 3** (split-half 0.85, 0.82), and rare elsewhere.
+
+**What this means for the new test:**
+- **Thirty items is enough for β at about 0.8 reliability,** if the items are like Augenblick's, Enke & Graeber's or Xie & Hayes'. Fewer items would need the most informative ones, which is the next step (item-rest discrimination and robust item selection).
+- **The test should score shortcuts separately from β.** A person who repeats the prior on a third of trials gets a low β from a plain regression, which mixes two traits. Two things are needed:
+  - items where prior, evidence-alone, 50% and the Bayesian answer all differ;
+  - a per-person mixture model, or excluding the shortcut trials before estimating β.
+- **Avoid 50% priors in the scoring items.** With them, evidence-only and Bayesian answers coincide.
+
+**Still to do:**
+- **Dickinson (2025) Study 2** (503 people, 16 political-statement trials each) is the one new dataset in evid-reasoning's download script. The other five come from sources already here. It needs a login at openICPSR, so it is waiting on a manual download.
+- **The cross-domain question** (is conservatism stable across domains?) can be partly checked within Hill (ego-relevant vs political questions), Augenblick 1a (conditions) and Xie & Hayes 3 (tasks).
+
 ## Open items / next steps
 
 1. **Next design rounds.** The calibration is fixed (2026-11-26). Options:

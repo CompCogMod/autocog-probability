@@ -520,3 +520,24 @@ def test_strategy_mix_spikes_at_prior_evidence_and_half():
     # shares above 0.95 in total are scaled down, never below zero integration
     big = th.predict({**p, "rho_prior": 0.9, "rho_evidence": 0.9, "rho_half": 0.9}, stim, None)
     assert big[20] == pytest.approx(0.95 / 3 + 0.05 * base[20], abs=1e-6)
+
+
+def test_reliability_recovers_known_between_person_spread():
+    import main_probability_reliability as mr
+    rng = np.random.default_rng(1)
+    n_people, tau, se = 2000, 0.3, 0.2
+    est = 0.6 + tau * rng.normal(size=n_people) + se * rng.normal(size=n_people)
+    r = mr.reliability(est, np.full(n_people, se), n_trials=12)
+    assert r["tau"] == pytest.approx(tau, abs=0.03)
+    assert r["classical"] == pytest.approx(tau ** 2 / (tau ** 2 + se ** 2), abs=0.08)
+    assert r["rel_at_30"] > r["classical"]
+    # A minority of poorly identified, wild fits (large SEs) barely moves tau
+    se_all = np.where(rng.random(n_people) < 0.1, 1.5, se)
+    est = 0.6 + tau * rng.normal(size=n_people) + se_all * rng.normal(size=n_people)
+    assert mr.reliability(est, se_all, n_trials=12)["tau"] == pytest.approx(tau, abs=0.04)
+    # Huber regression ignores a flipped answer that least squares follows
+    X = np.column_stack([np.linspace(-2, 2, 12)])
+    y = 0.5 * X[:, 0] + 0.01 * rng.normal(size=12)
+    y[3] = -y[3] + 4.0
+    b, _ = mr.huber_fit(X, y)
+    assert abs(b[0] - 0.5) < 0.05

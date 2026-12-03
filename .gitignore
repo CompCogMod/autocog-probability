@@ -223,3 +223,6 @@ paper_figures/
 data/raw/
 data/processed/*.csv.gz
 !data/processed/all_datasets.csv.gz
+
+# Per-person derived estimates carry participant IDs; regenerate with main_probability_reliability.py
+results/probability_updating/reliability/person_weights.csv
