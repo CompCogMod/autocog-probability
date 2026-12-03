@@ -80,7 +80,7 @@ def test_sampler_mean_shrinks_toward_half():
     bs = Theory.from_yaml(THEORY_DIR / "bayesian_sampler.yaml")
     stim = _batch()
     N, b = 10.0, 1.0
-    probs = bs.predict({"N": N, "b": b, "tau": 0.005, "epsilon": 0.0}, stim, None)
+    probs = bs.predict({"N": N, "d": b / (N + 2 * b), "tau": 0.005, "epsilon": 0.0}, stim, None)
     expected = (N * stim["bayes"] + b) / (N + 2 * b)
     assert np.allclose(probs @ GRID, expected, atol=0.01)
 
@@ -163,7 +163,7 @@ def test_theories_carry_factorial_tags(path):
     ("linear_compression", {"lam": 1.0, "tau": 0.08, "epsilon": 0.05},
      "bayes_prob_noise", {"tau": 0.08, "epsilon": 0.05}),
     # the Bayesian sampler without its Beta(b, b) correction is pure sampling
-    ("bayesian_sampler", {"N": 7.4, "b": 0.0, "tau": 0.02, "epsilon": 0.05},
+    ("bayesian_sampler", {"N": 7.4, "d": 0.0, "tau": 0.02, "epsilon": 0.05},
      "bayes_sampler", {"N": 7.4, "tau": 0.02, "epsilon": 0.05}),
 ])
 def test_hybrids_nest_their_special_cases(general, gen_params, special, spec_params):
@@ -462,3 +462,19 @@ def test_model_similarity_flexibility_and_identifiability():
     assert 0 < f_small["mutual_info"] < np.log(30)
     ident = ms.identifiability("llo_bias", big, "fit0", ms.draw_parameters(big, 1, rounding, rng)[0], stim, report)
     assert ident["k"] == len(parameter_bounds(big)) and ident["min_eig"] >= 0
+
+
+def test_rt_adjustment_removes_subject_and_item_effects():
+    import main_probability_rt as mrt
+    rng = np.random.default_rng(0)
+    subj = np.repeat(np.arange(30), 9)
+    item = np.tile(np.arange(9), 30)
+    # slow subjects and hard items, plus within-person noise
+    log_rt = 0.5 * rng.normal(size=30)[subj] + 0.3 * item + 0.2 * rng.normal(size=len(subj))
+    df = pd.DataFrame({"subject_id": subj, "_item": item, "trial": np.nan, "rt_sec": np.exp(log_rt)})
+    adj = mrt.adjusted_log_rt(df)
+    assert np.abs(adj.groupby(df["subject_id"]).mean()).max() < 1e-6
+    assert np.abs(adj.groupby(df["_item"]).mean()).max() < 1e-3
+    df["adj_rt"] = adj
+    thirds = mrt.rt_thirds(df)
+    assert set(thirds) == {0, 1, 2} and (thirds.groupby(df["subject_id"]).nunique() == 3).all()

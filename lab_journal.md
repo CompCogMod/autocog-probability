@@ -487,6 +487,39 @@ Augenblick 1b has only 3 priors, all near 50%, so log-odds-weighting variants co
 - Penalize complexity in the loop by functional flexibility rather than parameter count.
 - Count a sampler's win as evidence for sampling only when its fitted N is identified and away from its bound.
 
+**Follow-up: the two fixes, tried.**
+- **Bayesian sampler reparameterized** by compression d = b/(N + 2b) (range [0, 0.49]) and N; the report is d + (1 − 2d)·k/N. At integer N this is the old model to machine precision. Refit on all 20 studies with 5-fold CV:
+  - Better optimization: summed NLL improves by 0.42 nats per trial across studies. Hill exp2 first came out worse (an optimizer miss) and needed 12 starts; it now beats the old fit.
+  - It now wins Augenblick 1b (from the memory model) and Xie & Hayes 2 (from `compression_logodds_noise`). Howe 3, a near tie, goes to `linear_compression`.
+  - Identifiability at the study fits: worst-direction SE 1.05 → 0.11 range units, largest correlation 0.99 → 0.58. Uniform draws near d = 0.49 still leave N unidentified, since every answer is then near 50%.
+  - Mimicry is unchanged in substance (8 nested, 7 near). Its flexibility score changes (0.24 → 0.33 nats per item) only because uniform draws now cover d instead of b: the flexibility measure depends on the parameterization's implied prior.
+- **Memory model with a fixed at 1: rejected.** Fitted a ranged from 0.1 to 5, and fixing it cost 0.39 nats per trial summed over studies; it is worse beyond the BIC penalty in most studies (e.g. Möbius main +0.14, Xie & Hayes 2 +0.09, Buser +0.08 per trial). The a~N correlation (0.79) is a trade-off, not redundancy. a stays free. A few studies fitted *better* with a = 1 (Hill 2, Möbius robot, Howe 1), so some of the old memory-model fits were optimizer misses too.
+
+### 2026-12-03 — Do response times say anything about sampling?
+
+Eight studies have per-trial RTs: Augenblick 1a/1b, Enke & Graeber A, Hill 1, Tappin S1/S2/control and Xie & Hayes 2 (about 69,000 trials). Augenblick and Enke & Graeber time the whole page (medians 19–37 s); the others time the response itself (4–6 s). `main_probability_rt.py` removes each subject's, item's and (where recorded) trial position's mean log RT. It then splits trials into thirds within each subject, measures weights, spread and lapses per third, and refits `llo_bias`, `llo_sampler` and `bayesian_sampler` per third. Results are in `results/probability_updating/rt/`; the run takes about 5 minutes.
+
+**Prediction.** If beliefs come from N mental samples and sampling takes time, slow trials should be less noisy. In the Bayesian sampler, whose b is a fixed prior, they should also be less compressed (d = b/(N + 2b) falls as N grows).
+
+**Results:**
+- **Long, whole-page RTs (Augenblick, Enke & Graeber):** slow trials are slightly less noisy (spread −0.008 to −0.014, mostly significant) and put a little more weight on evidence (+0.06 to +0.07). The direction fits sampling, but the effects are small and fit "more effort" just as well.
+- **Short RTs (Hill, Tappin):** slow trials are *noisier* (Hill: spread +0.09, answers on the wrong side of 50% +9 points; Tappin S2/control: spread +0.01/+0.03, wrong side +5 points). That is the opposite of the sampling prediction.
+  - Fast answers are shortcuts. In Hill, fast trials repeat the prior despite informative evidence 17 points more often than slow ones. That gives fast trials more weight on the prior (0.66 vs 0.42), less on evidence (0.69 vs 0.93) and little spread.
+  - Slow answers are genuine attempts at combining prior and evidence, and they are noisier and more often wrong in direction.
+- **Fits per third:** no study shows the fitted sample size N growing with RT (e.g. Hill 9.8 / 4.2 / 8.2; Tappin S2 5.9 / 5.4 / 22; Enke & Graeber 15 / 11 / 13), and the implied b is not stable. What does change with RT is the lapse rate: in `llo_bias`, Hill 0.35 → 0.52 and Tappin S2 0.25 → 0.35. The fit per trial gets worse from fast to slow in every study.
+
+**Reading.** RT does not support sampling as the source of noise. Where it carries signal, it marks *strategy*: a fast shortcut (repeat the prior) against a slower, noisier attempt at integration. In the current models that ends up in the lapse rate. This is consistent with the lapse-structure drift in the full loop and with the strategy mixtures of Loibl & Leuders.
+
+**For the new study:**
+- Record RT for the response itself, not the page.
+- Manipulate time (a deadline against a forced minimum delay). Sampling predicts that noise and compression shift together; a strategy mixture predicts that the share of shortcut answers shifts.
+- Consider theories with an explicit repeat-the-prior component in place of a uniform lapse.
+
+**Caveats:**
+- RT is not randomized: hard-for-this-person trials are slow for reasons the adjustment can't remove.
+- Tappin records no trial order.
+- The per-third fits are single fits without CV; parameters at bounds (Augenblick N = 200) are not identified.
+
 ---
 
 ## Open items / next steps
