@@ -464,6 +464,29 @@ Augenblick 1b has only 3 priors, all near 50%, so log-odds-weighting variants co
 
 **Next:** adopt the worst-case test as the base design; add the motor-noise calibration task.
 
+### 2026-12-03 — Are some theories equivalent or overparameterized?
+
+`main_probability_model_similarity.py` adapts the model-similarity measures in autocog-fork's `scripts/compare_models.py` (prediction similarity at fitted and random parameters, functional flexibility). Here they work on full response distributions, with each rival refit to the true model's predictions rather than compared at independent fits. All analyses use the 135-item pool, 20 study fits plus 10 uniform draws per theory; results are in `results/probability_updating/model_similarity/`, and the run takes about 13 minutes.
+
+**1. Mimicry between theories** (a rival refit to the generator gets under 0.002 nats per trial on every item):
+- **No pair is equivalent.** None mimics in both directions at 80% or more of the parameter sets.
+- **8 nested pairs:** `bayes_noise` inside `llo_bias`, `compression_logodds_noise` and `weak_strong_evidence`; `bayes_prob_noise` inside `linear_compression` and `llo_prob_noise`; `llo_bias` inside `weak_strong_evidence`; and two that the item-information run missed: `bayes_sampler` inside `bayesian_sampler` and inside `llo_sampler`.
+- **Closest to equivalent: `bayesian_sampler` and `linear_compression`.** Each mimics the other at about 55% of parameter sets. The Bayesian sampler's mean, (Np + b)/(N + 2b), *is* linear compression toward .5; the two differ only in binomial variance, which disappears at large N.
+- **Samplers become probability-scale noise.** `bayes_sampler`, `bayesian_sampler` and `llo_sampler` each mimic `bayes_prob_noise` at 65% of study fits, where N is large. The sampling-versus-noise question is answerable only where fitted N is small.
+
+**2. Identifiability within each theory** (Fisher information, parameters in units of their declared range):
+- **`bayesian_sampler` is overparameterized.** N and b correlate at 0.99 in most study fits, and the worst direction (N and b together) has a standard error of about one full range. The data identify the compression b/(N + 2b), not N and b separately.
+- **Weaker trade-offs:** `weak_strong_evidence` β~γ 0.87; `memory_index_sampler` a~N 0.79, with a on its bound in 4 of 20 fits; `llo_sampler` and `bayes_sampler` N~τ 0.75, with N on its bound in up to 45% of fits.
+- The other six theories are well identified; their weakest direction is the lapse rate.
+
+**3. Flexibility** (mutual information between parameters and response, 200 draws): the parameter count does not track functional size. `memory_index_sampler` (4 parameters, 0.145 nats per item) is about as constrained as `bayes_noise` (2, 0.139), while `bayesian_sampler` (4, 0.239) is as flexible as `weak_strong_evidence` (5, 0.239). `llo_sampler` is the most flexible (0.346). BIC therefore over-penalizes the memory model and under-penalizes the Bayesian sampler relative to what each can fit.
+
+**Possible fixes:**
+- Reparameterize `bayesian_sampler` by its compression d = b/(N + 2b) and N.
+- Fix the memory model's a = 1, the paper's flat Dirichlet prior.
+- Penalize complexity in the loop by functional flexibility rather than parameter count.
+- Count a sampler's win as evidence for sampling only when its fitted N is identified and away from its bound.
+
 ---
 
 ## Open items / next steps

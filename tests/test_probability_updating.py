@@ -426,3 +426,39 @@ def test_estimation_block_spreads_evidence_strengths():
     assert len(strengths) >= 2                       # curvature in |log LR| needs more than one strength
     se = mii.fisher_se(th["weak_strong_evidence"], params[("weak_strong_evidence", "s1")], stim, counts, report)
     assert np.isfinite(se["gamma"]) and se["gamma"] < 1.0
+
+
+def test_model_similarity_classifies_pairs():
+    import main_probability_model_similarity as ms
+    rows = []
+    # "small" is mimicked by "big" everywhere, not the reverse; "x" and "y" mimic each other.
+    for g, r, v in [("small", "big", 0.0), ("big", "small", 0.3), ("x", "y", 0.001), ("y", "x", 0.0005),
+                    ("small", "x", 0.01), ("x", "small", 0.5), ("big", "x", 0.4), ("x", "big", 0.4),
+                    ("small", "y", 0.4), ("y", "small", 0.4), ("big", "y", 0.4), ("y", "big", 0.4)]:
+        rows += [{"generator": g, "rival": r, "regime": "fit", "best_item_info": v, "mean_info": v / 2}] * 3
+    pairs = ms.classify_pairs(pd.DataFrame(rows), tol=0.002, near=0.02, share=0.8).set_index(["theory_a", "theory_b"])
+    assert pairs.loc[("big", "small"), "relation"] == "nested"
+    assert tuple(pairs.loc[("big", "small"), ["special_case", "of"]]) == ("small", "big")
+    assert pairs.loc[("x", "y"), "relation"] == "equivalent"
+    assert pairs.loc[("small", "x"), "relation"] == "near"
+    assert pairs.loc[("big", "x"), "relation"] == "distinct"
+
+
+def test_model_similarity_flexibility_and_identifiability():
+    import main_probability_item_info as mii
+    import main_probability_model_similarity as ms
+    from src.probability_updating.fit import ReportModel
+    rng = np.random.default_rng(0)
+    items = mii.item_pool([0.2, 0.5, 0.8], [0.6, 0.9])
+    stim = mii.stimulus(items["prior"], items["log_lr"])
+    report = ReportModel(step=1, rounding=True)
+    rounding = {"round10": 0.1, "round5": 0.1}
+    small, big = _load("bayes_noise"), _load("llo_bias")
+    f_small = ms.flexibility(small, ms.draw_parameters(small, 30, rounding, rng), stim, report)
+    f_big = ms.flexibility(big, ms.draw_parameters(big, 30, rounding, rng), stim, report)
+    # The mean rule of llo_bias has free weights; bayes_noise's mean is fixed by Bayes' rule. (Mutual
+    # information also counts noise and lapse ranges, so it need not follow the parameter count.)
+    assert f_big["sd_predicted_mean"] > f_small["sd_predicted_mean"]
+    assert 0 < f_small["mutual_info"] < np.log(30)
+    ident = ms.identifiability("llo_bias", big, "fit0", ms.draw_parameters(big, 1, rounding, rng)[0], stim, report)
+    assert ident["k"] == len(parameter_bounds(big)) and ident["min_eig"] >= 0
