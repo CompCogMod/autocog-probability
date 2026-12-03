@@ -520,6 +520,27 @@ Eight studies have per-trial RTs: Augenblick 1a/1b, Enke & Graeber A, Hill 1, Ta
 - Tappin records no trial order.
 - The per-third fits are single fits without CV; parameters at bounds (Augenblick N = 200) are not identified.
 
+### 2026-12-03 — A repeat-the-prior strategy theory
+
+`theories/probability_updating/llo_repeat_prior.yaml` (tags: `strategy_mixture`, `logodds_gaussian`). On each trial, with probability ρ the person reports the prior itself, split between the two nearest whole percents when it isn't a whole percent. Otherwise they integrate with log-odds weights α, β and Gaussian noise σ, as in `llo_bias`; a lapse rate ε applies on top. At ρ = 0 it is `llo_bias`. It predicts a spike at the prior whose size does not depend on evidence strength, and bimodal answers when the evidence is strong. Fitted on all 20 studies with 5-fold CV and merged into `results/probability_updating/comparison/`, which now covers 12 theories.
+
+**It wins 11 of 20 studies**, and beats `llo_bias` in 19 (Howe 1 is +0.003 per trial):
+- **Large gains over the previous best:** Hill 1 −0.30 and Hill 2 −0.32 nats per trial (ρ = 0.55 and 0.48, and the lapse rate falls from 0.43 to 0); Möbius robot −0.22 and main −0.17 (ρ = 0.29, 0.35); Enke & Graeber A, default and B −0.06, −0.07, −0.03 (ρ = 0.14–0.23).
+- **Smaller wins (under 0.01 per trial):** Howe 2, Buser, Tappin S2 and Tappin control (ρ = 0.02–0.12).
+- **Still lost:** Augenblick 1a/1b/2 (ρ = 0.02–0.10), Howe 1 and 3, Tappin S1, and Xie & Hayes 1–3, by 0.003–0.29 per trial. Xie & Hayes use a 0–10 scale, where a "repeat" is just the nearest scale point.
+- **Hill's integrators ignore the prior:** α ≈ 0, β ≈ 1.4. Hill is therefore a mix of *prior-only* and *evidence-only* answers, Loibl & Leuders' POS and EOS strategies, not a compromise between the two.
+- **By `mean_rule`,** strategy_mixture now has the smallest summed loss across studies: 0.57 nats per trial, against 1.60 for log-odds weighting.
+
+**Against response time** (fitted per RT third):
+- **The shortcut share falls with RT** where the shortcut is common: Hill ρ 0.63 → 0.56 → 0.46; Enke & Graeber 0.23 → 0.21 → 0.17; Augenblick 1a 0.16 → 0.08 → 0.07. The integrators' weights stay about the same (Enke & Graeber α ≈ 0.77–0.79, β ≈ 0.48–0.51). That is the strategy-mixture prediction.
+- **In Tappin,** ρ is small and flat with RT; the extra noise in slow trials stays in the lapse rate.
+
+**Caveats and next steps:**
+- The shortcut was added only to `llo_bias`. Other mean rules and noise types (e.g. a sampler with a repeat strategy) were not tried, so "strategy mixture" partly wins by having the only explicit shortcut.
+- An *evidence-only* strategy (suggested by Hill's α ≈ 0) and a "50%" strategy would be natural extensions.
+- The model-similarity, item-information and recovery analyses predate this theory and need rerunning to include it.
+- Where priors are self-reported (Tappin, Möbius), "repeating the prior" means repeating one's own earlier answer, so in Möbius it is non-updating across rounds.
+
 ---
 
 ## Open items / next steps

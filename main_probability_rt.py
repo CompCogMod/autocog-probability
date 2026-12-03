@@ -177,7 +177,7 @@ def write_summary(out: Path, args, desc: pd.DataFrame, diff: pd.DataFrame, fits:
         L += ["", "## Model fits by RT third", "",
               "Fitted separately to each third (rounding stage included). For the Bayesian sampler, b is the "
               "implied Beta(b, b) correction, d N / (1 − 2d); the theory holds b fixed and lets N grow with time.", ""]
-        for name in THEORIES:
+        for name in fits["theory"].unique():
             sub = fits[fits.theory == name]
             if sub.empty:
                 continue

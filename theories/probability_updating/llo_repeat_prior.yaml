@@ -1,0 +1,56 @@
+name: "Repeat-the-prior strategy mixed with log-odds weighting"
+source: >-
+  Strategy-mixture accounts of Bayesian updating, e.g. the prior-only strategy (POS) of Loibl & Leuders
+  (2025) and non-updating answers in Hill (2017). Motivated by our RT analysis (lab journal, 2026-12-03):
+  in Hill and Tappin, fast answers repeat the prior far more often than slow ones, and the current
+  theories absorb those answers into a uniform lapse rate.
+mean_rule: strategy_mixture
+noise: logodds_gaussian
+theory: |
+  On each trial the person uses one of two strategies. With probability rho they take a shortcut and report the prior itself, ignoring the evidence: the answer lands on the stated (or, where priors are self-reported, their own reported) prior, split between the two nearest whole percents when the prior is not a whole percent. Otherwise they integrate prior and evidence as in linear-in-log-odds weighting: posterior log-odds = alpha times prior log-odds + beta times the log likelihood ratio, reported with Gaussian noise sigma in log-odds. A lapse rate epsilon gives occasional random reports on top of both.
+
+  The shortcut is a discrete strategy, not a small weight on the evidence. So the theory predicts a spike of answers exactly at the prior whose size does not depend on how strong the evidence is; around it, integrated answers whose distortion is the usual log-odds weighting; and, when the evidence is strong, a bimodal response distribution (one mode at the prior, one near the weighted posterior) rather than one broad, compressed mode. Shortcut answers are fast, so the mixture predicts that the share of answers at the prior falls with response time while the integrated answers' weights stay fixed. With rho = 0 the theory is linear-in-log-odds weighting (llo_bias). With uninformative evidence the two strategies agree when alpha = 1.
+predict: |
+  def predict(parameters, stimulus, history):
+      # See bayes_noise.yaml for the stimulus / output contract.
+      from scipy.special import ndtr
+      K = 101
+      scalar = np.ndim(stimulus["prior"]) == 0
+      prior = np.clip(np.atleast_1d(np.asarray(stimulus["prior"], dtype=float)), 1e-6, 1 - 1e-6)
+      llr = np.atleast_1d(np.asarray(stimulus["log_lr"], dtype=float)) * np.ones_like(prior)
+      alpha = float(parameters["alpha"])
+      beta = float(parameters["beta"])
+      sigma = float(parameters["sigma"])
+      rho = float(parameters["rho"])
+      eps = float(parameters["epsilon"])
+
+      # Integrate: log-odds weighting with Gaussian noise in log-odds.
+      mu = alpha * (np.log(prior) - np.log1p(-prior)) + beta * llr
+      edges = np.clip((np.arange(K + 1) - 0.5) / (K - 1), 0.0, 1.0)
+      with np.errstate(divide="ignore"):
+          z_edges = np.log(edges) - np.log1p(-edges)
+      integrate = np.diff(ndtr((z_edges[None, :] - mu[:, None]) / sigma), axis=1)
+
+      # Shortcut: report the prior itself, split between the two nearest whole percents.
+      v = prior * (K - 1)
+      lo = np.clip(np.floor(v).astype(int), 0, K - 2)
+      frac = v - lo
+      repeat = np.zeros((len(prior), K))
+      rows = np.arange(len(prior))
+      repeat[rows, lo] += 1.0 - frac
+      repeat[rows, lo + 1] += frac
+
+      probs = (1.0 - rho) * integrate + rho * repeat
+      probs = (1.0 - eps) * probs + eps / K
+      probs = probs / probs.sum(axis=1, keepdims=True)
+      return probs[0] if scalar else probs
+policy: |
+  def policy(probabilities):
+      probabilities = probabilities / probabilities.sum()
+      return int(np.random.choice(len(probabilities), p=probabilities))
+parameters:
+  alpha: "[0.0, 3.0]"      # weight on prior log-odds when integrating (1 = Bayes)
+  beta: "[0.0, 3.0]"       # weight on evidence log LR when integrating (1 = Bayes)
+  sigma: "[0.05, 5.0]"     # response noise in log-odds units when integrating
+  rho: "[0.0, 0.9]"        # probability of the repeat-the-prior shortcut
+  epsilon: "[0.0, 0.6]"    # lapse rate

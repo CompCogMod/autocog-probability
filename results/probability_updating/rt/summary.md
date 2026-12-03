@@ -48,6 +48,35 @@ Studies with per-trial response times. RT is adjusted for the subject's and the 
 
 Fitted separately to each third (rounding stage included). For the Bayesian sampler, b is the implied Beta(b, b) correction, d N / (1 − 2d); the theory holds b fixed and lets N grow with time.
 
+### bayesian_sampler
+
+| study | third | NLL/trial | N | d | tau | epsilon | b_implied |
+|---|---|---|---|---|---|---|---|
+| augenblick2025/1a | fast | 3.264 | 200 | 0.062 | 0.0666 | 0.232 | 14.2 |
+| augenblick2025/1a | middle | 3.372 | 200 | 0.0445 | 0.0542 | 0.241 | 9.76 |
+| augenblick2025/1a | slow | 3.419 | 200 | 0.0612 | 0.0673 | 0.192 | 13.9 |
+| augenblick2025/1b | fast | 3.057 | 47.8 | 0.0186 | 0.005 | 0.188 | 0.923 |
+| augenblick2025/1b | middle | 3.220 | 200 | 0.0043 | 0.0104 | 0.31 | 0.875 |
+| augenblick2025/1b | slow | 3.272 | 50 | 0.0031 | 0.005 | 0.157 | 0.158 |
+| enke_graeber2023/A_beliefs | fast | 3.315 | 15 | 0.097 | 0.0812 | 0.399 | 1.81 |
+| enke_graeber2023/A_beliefs | middle | 3.350 | 11.4 | 0.0748 | 0.0606 | 0.358 | 1 |
+| enke_graeber2023/A_beliefs | slow | 3.373 | 13.1 | 0.0887 | 0.0726 | 0.333 | 1.41 |
+| hill2017/exp1 | fast | 2.583 | 9.82 | 0.0094 | 0.005 | 0.212 | 0.0936 |
+| hill2017/exp1 | middle | 2.774 | 4.24 | 0.0093 | 0.005 | 0.298 | 0.0402 |
+| hill2017/exp1 | slow | 3.161 | 8.22 | 0.0097 | 0.0051 | 0.348 | 0.0811 |
+| tappin2020/S1 | fast | 4.115 | 10.2 | 0.0062 | 0.0276 | 0.4 | 0.064 |
+| tappin2020/S1 | middle | 4.196 | 10.3 | 0.0062 | 0.0244 | 0.457 | 0.0649 |
+| tappin2020/S1 | slow | 4.272 | 7.71 | 0.0139 | 0.0349 | 0.459 | 0.11 |
+| tappin2020/S2 | fast | 4.203 | 5.86 | 0.0835 | 0.09 | 0.234 | 0.587 |
+| tappin2020/S2 | middle | 4.281 | 5.37 | 0.0977 | 0.0973 | 0.281 | 0.652 |
+| tappin2020/S2 | slow | 4.310 | 22.2 | 0.153 | 0.155 | 0.3 | 4.88 |
+| tappin2020/control | fast | 3.637 | 28 | 0.0044 | 0.0138 | 0.179 | 0.124 |
+| tappin2020/control | middle | 3.773 | 27.6 | 0.0064 | 0.0123 | 0.24 | 0.179 |
+| tappin2020/control | slow | 3.902 | 21.7 | 0.0119 | 0.0151 | 0.268 | 0.265 |
+| xie_hayes2022/expt2 | fast | 3.573 | 40 | 0.0215 | 0.005 | 0.372 | 0.897 |
+| xie_hayes2022/expt2 | middle | 3.503 | 13 | 0.0225 | 0.005 | 0.29 | 0.307 |
+| xie_hayes2022/expt2 | slow | 3.622 | 13.1 | 0.0228 | 0.005 | 0.344 | 0.313 |
+
 ### llo_bias
 
 | study | third | NLL/trial | alpha | beta | sigma | epsilon |
@@ -77,6 +106,35 @@ Fitted separately to each third (rounding stage included). For the Bayesian samp
 | xie_hayes2022/expt2 | middle | 3.793 | 0.851 | 0.295 | 1.18 | 0.168 |
 | xie_hayes2022/expt2 | slow | 3.879 | 0.741 | 0.289 | 1.21 | 0.177 |
 
+### llo_repeat_prior
+
+| study | third | NLL/trial | alpha | beta | sigma | rho | epsilon |
+|---|---|---|---|---|---|---|---|
+| augenblick2025/1a | fast | 3.263 | 1.76 | 0.961 | 0.219 | 0.155 | 0.328 |
+| augenblick2025/1a | middle | 3.410 | 1.39 | 0.98 | 0.141 | 0.0824 | 0.399 |
+| augenblick2025/1a | slow | 3.466 | 1.76 | 0.955 | 0.244 | 0.0664 | 0.308 |
+| augenblick2025/1b | fast | 3.078 | 1 | 0.992 | 0.136 | 0.03 | 0.338 |
+| augenblick2025/1b | middle | 3.232 | 0.999 | 0.994 | 0.134 | 0.0113 | 0.34 |
+| augenblick2025/1b | slow | 3.314 | 0.999 | 0.972 | 0.294 | 0.0134 | 0.178 |
+| enke_graeber2023/A_beliefs | fast | 3.120 | 0.769 | 0.508 | 0.69 | 0.233 | 0.333 |
+| enke_graeber2023/A_beliefs | middle | 3.145 | 0.786 | 0.487 | 0.652 | 0.211 | 0.311 |
+| enke_graeber2023/A_beliefs | slow | 3.187 | 0.772 | 0.478 | 0.684 | 0.17 | 0.274 |
+| hill2017/exp1 | fast | 2.065 | 0.0914 | 1.73 | 2.89 | 0.625 | 0 |
+| hill2017/exp1 | middle | 2.396 | 0.0133 | 1.38 | 2.87 | 0.562 | 0 |
+| hill2017/exp1 | slow | 2.779 | 0 | 1.32 | 2.87 | 0.459 | 0 |
+| tappin2020/S1 | fast | 4.118 | 0.991 | 0.819 | 1.12 | 0.0524 | 0.371 |
+| tappin2020/S1 | middle | 4.198 | 0.994 | 0.779 | 1.08 | 0.0519 | 0.434 |
+| tappin2020/S1 | slow | 4.252 | 0.965 | 0.435 | 0.816 | 0.0889 | 0.505 |
+| tappin2020/S2 | fast | 3.981 | 0.96 | 0.199 | 0.793 | 0.067 | 0.232 |
+| tappin2020/S2 | middle | 4.061 | 0.927 | 0.166 | 0.816 | 0.0709 | 0.259 |
+| tappin2020/S2 | slow | 4.129 | 0.906 | 0.172 | 0.72 | 0.0619 | 0.332 |
+| tappin2020/control | fast | 3.624 | 0.947 | 2.42 | 0.587 | 0.113 | 0.17 |
+| tappin2020/control | middle | 3.758 | 0.928 | 1.33 | 0.582 | 0.0932 | 0.216 |
+| tappin2020/control | slow | 3.869 | 0.908 | 2.42 | 0.602 | 0.115 | 0.252 |
+| xie_hayes2022/expt2 | fast | 3.694 | 0.872 | 0.302 | 1.21 | 0.0122 | 0.152 |
+| xie_hayes2022/expt2 | middle | 3.788 | 0.844 | 0.295 | 1.2 | 0.0229 | 0.165 |
+| xie_hayes2022/expt2 | slow | 3.852 | 0.719 | 0.289 | 1.25 | 0.0574 | 0.168 |
+
 ### llo_sampler
 
 | study | third | NLL/trial | alpha | beta | N | tau | epsilon |
@@ -105,33 +163,4 @@ Fitted separately to each third (rounding stage included). For the Bayesian samp
 | xie_hayes2022/expt2 | fast | 3.852 | 1.16 | 0.313 | 32 | 0.0219 | 0.32 |
 | xie_hayes2022/expt2 | middle | 3.891 | 1.18 | 0.317 | 31.4 | 0.0322 | 0.299 |
 | xie_hayes2022/expt2 | slow | 4.015 | 1.12 | 0.29 | 36 | 0.0206 | 0.405 |
-
-### bayesian_sampler
-
-| study | third | NLL/trial | N | d | tau | epsilon | b_implied |
-|---|---|---|---|---|---|---|---|
-| augenblick2025/1a | fast | 3.264 | 200 | 0.062 | 0.0666 | 0.232 | 14.2 |
-| augenblick2025/1a | middle | 3.372 | 200 | 0.0445 | 0.0542 | 0.241 | 9.76 |
-| augenblick2025/1a | slow | 3.419 | 200 | 0.0612 | 0.0673 | 0.192 | 13.9 |
-| augenblick2025/1b | fast | 3.057 | 47.8 | 0.0186 | 0.005 | 0.188 | 0.923 |
-| augenblick2025/1b | middle | 3.220 | 200 | 0.0043 | 0.0104 | 0.31 | 0.875 |
-| augenblick2025/1b | slow | 3.272 | 50 | 0.0031 | 0.005 | 0.157 | 0.158 |
-| enke_graeber2023/A_beliefs | fast | 3.315 | 15 | 0.097 | 0.0812 | 0.399 | 1.81 |
-| enke_graeber2023/A_beliefs | middle | 3.350 | 11.4 | 0.0748 | 0.0606 | 0.358 | 1 |
-| enke_graeber2023/A_beliefs | slow | 3.373 | 13.1 | 0.0887 | 0.0726 | 0.333 | 1.41 |
-| hill2017/exp1 | fast | 2.583 | 9.82 | 0.0094 | 0.005 | 0.212 | 0.0936 |
-| hill2017/exp1 | middle | 2.774 | 4.24 | 0.0093 | 0.005 | 0.298 | 0.0402 |
-| hill2017/exp1 | slow | 3.161 | 8.22 | 0.0097 | 0.0051 | 0.348 | 0.0811 |
-| tappin2020/S1 | fast | 4.115 | 10.2 | 0.0062 | 0.0276 | 0.4 | 0.064 |
-| tappin2020/S1 | middle | 4.196 | 10.3 | 0.0062 | 0.0244 | 0.457 | 0.0649 |
-| tappin2020/S1 | slow | 4.272 | 7.71 | 0.0139 | 0.0349 | 0.459 | 0.11 |
-| tappin2020/S2 | fast | 4.203 | 5.86 | 0.0835 | 0.09 | 0.234 | 0.587 |
-| tappin2020/S2 | middle | 4.281 | 5.37 | 0.0977 | 0.0973 | 0.281 | 0.652 |
-| tappin2020/S2 | slow | 4.310 | 22.2 | 0.153 | 0.155 | 0.3 | 4.88 |
-| tappin2020/control | fast | 3.637 | 28 | 0.0044 | 0.0138 | 0.179 | 0.124 |
-| tappin2020/control | middle | 3.773 | 27.6 | 0.0064 | 0.0123 | 0.24 | 0.179 |
-| tappin2020/control | slow | 3.902 | 21.7 | 0.0119 | 0.0151 | 0.268 | 0.265 |
-| xie_hayes2022/expt2 | fast | 3.573 | 40 | 0.0215 | 0.005 | 0.372 | 0.897 |
-| xie_hayes2022/expt2 | middle | 3.503 | 13 | 0.0225 | 0.005 | 0.29 | 0.307 |
-| xie_hayes2022/expt2 | slow | 3.622 | 13.1 | 0.0228 | 0.005 | 0.344 | 0.313 |
 

@@ -165,6 +165,9 @@ def test_theories_carry_factorial_tags(path):
     # the Bayesian sampler without its Beta(b, b) correction is pure sampling
     ("bayesian_sampler", {"N": 7.4, "d": 0.0, "tau": 0.02, "epsilon": 0.05},
      "bayes_sampler", {"N": 7.4, "tau": 0.02, "epsilon": 0.05}),
+    # never taking the repeat-the-prior shortcut is plain log-odds weighting
+    ("llo_repeat_prior", {"alpha": 0.8, "beta": 0.6, "sigma": 0.5, "rho": 0.0, "epsilon": 0.05},
+     "llo_bias", {"alpha": 0.8, "beta": 0.6, "sigma": 0.5, "epsilon": 0.05}),
 ])
 def test_hybrids_nest_their_special_cases(general, gen_params, special, spec_params):
     stim = _batch()
@@ -478,3 +481,22 @@ def test_rt_adjustment_removes_subject_and_item_effects():
     df["adj_rt"] = adj
     thirds = mrt.rt_thirds(df)
     assert set(thirds) == {0, 1, 2} and (thirds.groupby(df["subject_id"]).nunique() == 3).all()
+
+
+def test_repeat_prior_spike_does_not_depend_on_evidence():
+    th = _load("llo_repeat_prior")
+    p = {"alpha": 1.0, "beta": 0.7, "sigma": 0.4, "rho": 0.3, "epsilon": 0.0}
+    for llr in (0.4, 1.4, 3.0):
+        stim = {"prior": 0.2, "log_lr": llr}
+        probs = th.predict(p, stim, None)
+        without = th.predict({**p, "rho": 0.0}, stim, None)
+        assert probs.sum() == pytest.approx(1.0)
+        # the shortcut puts rho of the mass on the prior's bin, whatever the evidence
+        assert probs[20] - 0.7 * without[20] == pytest.approx(0.3)
+    # a prior that isn't a whole percent is split between its neighbours
+    probs = th.predict({**p, "beta": 0.0, "alpha": 0.0, "sigma": 0.05}, {"prior": 1 / 3, "log_lr": 2.0}, None)
+    assert probs[33] == pytest.approx(0.3 * 2 / 3, abs=1e-3) and probs[34] == pytest.approx(0.1, abs=1e-3)
+    # strong evidence: bimodal, one mode at the prior and one near the weighted posterior
+    probs = th.predict(p, {"prior": 0.2, "log_lr": 3.0}, None)
+    post = 1 / (1 + np.exp(-(np.log(0.2 / 0.8) + 0.7 * 3.0)))
+    assert probs[20] > probs[30] and probs[int(round(post * 100))] > probs[40]
