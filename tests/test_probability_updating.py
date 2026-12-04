@@ -606,3 +606,21 @@ def test_cross_domain_recovers_shared_and_independent_weights():
     _, indep, _ = mcd.analyse("sim", simulate(False), fn, min_people=30)
     assert same[0]["disattenuated"] > 0.85
     assert abs(indep[0]["disattenuated"]) < 0.2
+
+
+def test_pilot_items_are_balanced():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("dpi", "scripts/design_pilot_items.py")
+    dpi = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(dpi)
+    items = dpi.parameters()
+    items["domain"] = dpi.assign_domains(items)
+    score = items[items["role"] == "score"]
+    assert len(score) == 30 and not (score["prior"] == 0.5).any()
+    assert (score["direction"] > 0).sum() == 15
+    assert score.groupby("domain").size().eq(5).all() and score["domain"].nunique() == 6
+    # each domain gets every evidence strength
+    assert score.groupby("domain")["accuracy"].nunique().eq(3).all()
+    # Bayes answers are right: prior 20%, a 97% signal for H -> 0.2*0.97 / (0.2*0.97 + 0.8*0.03)
+    r = score[(score["prior"] == 0.2) & (score["accuracy"] == 0.97) & (score["direction"] > 0)].iloc[0]
+    assert r["bayes"] == pytest.approx(0.2 * 0.97 / (0.2 * 0.97 + 0.8 * 0.03))
