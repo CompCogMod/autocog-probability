@@ -712,6 +712,52 @@ This step starts the design question for the new study: a test of 30 or fewer it
 - Use a 0–100 response scale.
 - Score with the strategy-mixture model, not the plain regression.
 
+### 2026-12-03 — Is conservatism stable across domains?
+
+The planned study measures each person's conservatism twice: once with abstract urn problems and once with problems from varied domains. Several existing studies have the same people update in more than one context. Script: `main_probability_cross_domain.py`; results in `results/probability_updating/cross_domain/`.
+
+**Method:**
+- **Weights per context.** Per person, one Huber regression of reported log-odds on prior log-odds and log LR × context. α is shared across contexts, where priors vary. This gives each person's β in each context.
+- **Cross-context correlation.** Across people, the rank correlation of β in two contexts, converted to Pearson's, with α̂ partialled out.
+- **Reliability.** Each context's reliability comes from odd vs even trials in the same regression, Spearman-Brown corrected. Dividing the cross-context correlation by √(rel₁ rel₂) estimates the correlation of the true weights.
+- **Benchmark.** Where a study also has pairs of the same kind (two political facts), the gap between same-kind and different-kind pairs gets a bootstrap interval over people.
+- **Caveat.** Contexts have only 2–12 trials, so the per-context reliabilities are 0.1–0.7, and single disattenuated values are imprecise. Averages and the matched same-vs-different comparison are more trustworthy.
+- **Check.** A test with simulated people recovers a correlation of 1 for a shared weight and 0 for independent weights.
+
+**Results** (averaged r; disattenuated in brackets):
+
+| study | contexts | r | same-kind benchmark |
+|---|---|---|---|
+| Hill 1 | own IQ (ego) vs political facts | 0.29 (0.82) | political vs political 0.29 (0.90); gap 0.00, 95% CI −0.07 to +0.08 |
+| Hill 2 | an abstract fact (Doha day length) vs political facts | 0.26 (0.81) | – |
+| Dickinson | neutral practice fact vs political facts | 0.20 (0.40) | political vs political 0.32 (0.63); gap 0.12, CI 0.04 to 0.19 |
+| Buser | three ability tasks (all ego-relevant) | 0.37 (0.77) | – |
+| Augenblick 1b | 2 vs 3 vs 4 decks | 0.34 (0.91) | – |
+| Augenblick 1a | four urn formats | 0.23 (0.42) | – |
+| Enke & Graeber A | plain vs complex numbers | 0.21 (0.43) | – |
+| Xie & Hayes 3 | independent vs sequential informants | 0.71 (0.99) | – |
+
+- **Changing the topic costs little.**
+  - In Hill 1, own IQ vs a political fact is exactly as consistent as one political fact vs another (r 0.29 both). Their disattenuated correlations are 0.8–0.9.
+  - Hill 2 (abstract vs political) and Buser (three ego tasks) are similar (0.77–0.81).
+  - In these studies the evidence was given the same way in every context: binary signals of stated accuracy, on the same scale. Only the content changed.
+- **Changing how the evidence is presented costs much more.**
+  - Augenblick 1a's formats and Enke & Graeber's complex numbers give disattenuated correlations of about 0.4. They also shift the average β a lot: three cards 0.33 vs single card 0.95–1.00; complex numbers 0.12 vs plain 0.38.
+  - Small format changes within one task (Augenblick 1b's deck counts, Xie & Hayes' informant order) keep the ranking (0.9–1.0).
+- **Dickinson's practice statement is the exception, but it is confounded.**
+  - Its β correlates less with the political statements' (gap 0.12), and people are less conservative on it (median β 0.68 vs 0.10–0.38).
+  - It is always first, unpaid and untimed, so domain can't be separated from learning the task.
+  - Among the political statements, the disattenuated correlation averages 0.63, lower than in Hill. Statement 3 (the 2020 election) has the lowest β (0.10) and the weakest correlations.
+- **The repeat-the-prior rate is also fairly stable across contexts.** Disattenuated correlations are 0.4–0.6 in Hill, Buser and Dickinson. That is lower than for β: whether someone takes the shortcut depends more on the item.
+- **Augenblick 2's session halves aren't a useful benchmark.** Its evidence is weak (|log LR| about 0.25) and few trials per half are informative, so reliability is about 0.
+
+**For the two-study design:**
+- **Keep the evidence format identical across the urn and varied-domain studies,** and vary only the content. In the existing data, the topic changes individual conservatism little (true-score correlations of about 0.8). The presentation of evidence (cards vs urns, number complexity) changes it a lot (about 0.4), and it would be confounded with domain.
+  - In practice: the same signal-accuracy statements (e.g. "a source that is right 9 times in 10"), the same stated priors and the same 0–100 scale in both studies.
+- **Counterbalance study order,** or at least don't put the urn study first as a warm-up. Dickinson's practice statement shows how order and incentive can masquerade as a domain effect.
+- **Sample size.** With 30 items per study (reliability about 0.85 each), a true correlation of 0.8 would show as about 0.68, and 1.0 as about 0.85. Telling those apart with 80% power at α = .05 needs about 50 people (Fisher z, one sample), and more once the uncertainty in the reliabilities themselves is counted. Telling 0.9 from 1.0 (0.77 vs 0.85 observed) needs about 130 or more.
+- **Shortcut rates should be scored per study.** The repeat-the-prior rate may be one of the more domain-specific parts.
+
 ## Open items / next steps
 
 1. **Next design rounds.** The calibration is fixed (2026-11-26). Options:

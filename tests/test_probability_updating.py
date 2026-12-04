@@ -581,3 +581,28 @@ def test_beta_test_greedy_maximin_and_calibration():
     # Calibration with k = 1 changes nothing; k > 1 lowers reliability
     assert bt.calibrated(0.8, 1.0) == pytest.approx(0.8)
     assert bt.calibrated(0.8, 3.0) == pytest.approx(1 / (1 + 3 * 0.25))
+
+
+def test_cross_domain_recovers_shared_and_independent_weights():
+    import main_probability_cross_domain as mcd
+    rng = np.random.default_rng(3)
+
+    def simulate(shared: bool) -> pd.DataFrame:
+        rows = []
+        for s in range(300):
+            b1 = rng.uniform(0.2, 1.4)
+            b2 = b1 if shared else rng.uniform(0.2, 1.4)
+            t = 0
+            for ctx, b in (("A", b1), ("B", b2)):
+                for llr in (1.1, -1.1, 2.2, -2.2, 1.1, -2.2, 2.2, -1.1):
+                    y = b * llr + 0.3 * rng.normal()
+                    rows.append({"subject_id": f"x:y:{s}", "prior": 0.5, "log_lr": llr, "trial": t, "round": 0,
+                                 "response": 1 / (1 + np.exp(-y)), "ctx": ctx})
+                    t += 1
+        return pd.DataFrame(rows)
+
+    fn = lambda d: (d["ctx"], np.where(d["ctx"] == "A", "kind1", "kind2"))
+    _, same, _ = mcd.analyse("sim", simulate(True), fn, min_people=30)
+    _, indep, _ = mcd.analyse("sim", simulate(False), fn, min_people=30)
+    assert same[0]["disattenuated"] > 0.85
+    assert abs(indep[0]["disattenuated"]) < 0.2
