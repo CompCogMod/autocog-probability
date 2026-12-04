@@ -769,6 +769,9 @@ The planned study measures each person's conservatism twice: once with abstract 
   - the pilot mix (12 items at 97%, 12 at 90%, 6 at 75%);
   - its 97% items alone.
 - Reliability is predicted as in the short-test analysis: Fisher information under each of the 13 study populations, calibrated to each study's observed split-half reliability.
+- **Each person's shortcut shares are estimated too** (repeat-the-prior, evidence-only, 50%), alongside α and β, as in the planned per-person scoring. Added after the design review of 3 Dec (below).
+  - Their between-person spreads come from the shortcuts-as-traits analysis: sd = √(ICC × rate × (1 − rate)).
+  - The calibration factor k is recomputed with the same parameters estimated.
 - As a reference, the existing studies' observed split-half reliability for β on their own items, projected by Spearman-Brown (12 studies, Tappin left out).
 - **Time per item.** Per-person mean seconds per trial, with trials capped at 5 min. Two kinds of timer:
   - timers that cover the whole problem page: Enke & Graeber A, Augenblick 1a and 1b;
@@ -784,7 +787,12 @@ The planned study measures each person's conservatism twice: once with abstract 
 | worst ≥ 0.70 | 25 | >40 | >40 |
 
 - **The worst population is Xie & Hayes Expt 2** for both mixes. At 30 items it reaches 0.74 (97% only) and 0.62 (pilot mix).
-- **Time per item, whole-page timers:** median person 23 s in Enke & Graeber (34 s at the 75th percentile, 49 s at the 90th), and 35–45 s in Augenblick. The first three trials are slower (23 s against 17 s later in Enke & Graeber).
+- **Estimating the shortcut shares hardly matters:** no calibrated value moves by more than 0.03, and the fewest-item counts are unchanged (pilot mix to 0.80: 14 items instead of 13).
+  - The model separates evidence-only answers from a high β because a shortcut answer is an exact value (97 for a 97% source) while integrated answers are spread by noise.
+  - Posterior correlation of β with the evidence-only share: median −0.03, at most 0.26 in absolute value, for 97% items only.
+  - The evidence-only share itself is measured about equally poorly by both mixes (model reliability at 30 items: median 0.41 for 97% only, 0.44 for the pilot mix).
+  - A check with all shortcut spreads raised to at least 0.15 or 0.3 gave the same β figures.
+- **Time per item, whole-page timers:** median person 23 s in Enke & Graeber (34 s at the 75th percentile, 49 s at the 90th), and 35–45 s in Augenblick. The first three trials are slower: per person, 26 s against 20 s later in Enke & Graeber.
 - **Answer-only timers give 5–9 s,** so most of the time goes on reading the problem.
 - **Projected session length,** using Enke & Graeber's pace:
   - one 20-item study: 13 min for the median person (90th percentile 22);
@@ -794,13 +802,17 @@ The planned study measures each person's conservatism twice: once with abstract 
 
 **Caveats.**
 - **Predictions are model-based,** with the same calibration and extrapolation-to-97% caveats as the short-test analysis.
+- **Evidence-only answers are assumed exact.** If people who neglect the base rate give roughly the source's accuracy (95 for a 97% source), those answers look like integration with a high β. On 97% items only S01 and S12 would then separate the two, and the 97%-only figures would be too high.
+- **Lengthening the 97% mix repeats items.** It has 12 distinct items, so at 20 items 8 are repeats, word for word in the urn study. Each repeat is counted as an independent answer, which overstates reliability a little if people remember their earlier answer.
 - **Proportional scaling assumes the mix stays balanced.** That is easy at 20 or more items (12 prior × direction cells), but at 10 items some cells drop out.
 - **The fixed time is a guess.** The study-2 vignettes are a little longer than Enke & Graeber's problems.
 
 **For the design.**
-- **20 items at 97%** take about 13 min per study and match the 30-item pilot mix's median reliability.
-- **Keeping the 90% and 75% items** to check whether β depends on evidence strength costs about 10 items per study.
+- **20 items at 97%** take about 13 min per study and match the 30-item pilot mix's median reliability, under the model.
+- **Keeping the 90% and 75% items** costs about 10 items per study. They buy a check on whether β depends on evidence strength, and protection if evidence-only answers turn out not to be exact.
 - **Both studies in one session** take about half an hour for the median person.
+
+**Design review (3 Dec, Opus 5.5 because Fable credits were unavailable).** The reviewer found that the 97%-only figures held each person's shortcut shares at the study's values, which might flatter a test where evidence-only answers sit close to Bayes. Fixed by estimating the shares per person, as above; the comparison stands, with the exact-answer assumption as the remaining caveat. The reviewer also noted the repeated items and that the first-3/later times were medians over trials, not people; both fixed above.
 
 ## Open items / next steps
 
