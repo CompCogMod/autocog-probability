@@ -565,3 +565,19 @@ def test_item_discrimination_partial_rank_correlation_and_leave_one_out():
     it = mid.empirical_items(d, use_alpha=False, min_people=30)
     it = it.set_index(it["abs_llr"].round(2))
     assert it.loc[2.0, "discrimination"].max() > it.loc[0.4, "discrimination"].max()
+
+
+def test_beta_test_greedy_maximin_and_calibration():
+    import main_probability_beta_test as bt
+    # Two studies, two items: item 0 informs study A only, item 1 study B only (β information only)
+    info = np.zeros((2, 1, 2, 2, 2))
+    info[0, 0, 0] = np.diag([1e-9, 50.0])
+    info[1, 0, 1] = np.diag([1e-9, 50.0])
+    pops = [{"tau_alpha": 0.3, "tau_beta": 0.3}, {"tau_alpha": 0.3, "tau_beta": 0.3}]
+    worst = bt.greedy(info, pops, n_trials=4, max_repeats=4, objective="worst")
+    assert list(worst) == [2, 2]                        # the worst study is never left behind
+    rel = bt.reliability_of(info, worst, pops)
+    assert rel[0] == pytest.approx(rel[1]) and 0 < rel[0] < 1
+    # Calibration with k = 1 changes nothing; k > 1 lowers reliability
+    assert bt.calibrated(0.8, 1.0) == pytest.approx(0.8)
+    assert bt.calibrated(0.8, 3.0) == pytest.approx(1 / (1 + 3 * 0.25))

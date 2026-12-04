@@ -10,6 +10,7 @@ Score: `cv_nll_per_trial` (lower is better). Fits are pooled per study; CV holds
 | augenblick2025/1b | 7500 | llo_strategy_mix | 0.0669 | 0.0338 | 0.0346 | 0.0203 | 0.0680 | 0.0338 | 0.0674 | 0.0348 | 0.0654 | 0.0336 | **0** | 0.0238 | 0.0456 |
 | augenblick2025/2 | 8000 | llo_prob_noise | 0.1612 | 0.0555 | 0.0648 | 0.0047 | 0.0427 | 0.0007 | 0.0443 | **0** | 0.0383 | 0.0027 | 0.0365 | 0.0596 | 0.0314 |
 | buser2018/main | 5346 | llo_strategy_mix | 0.3886 | 0.4301 | 0.4115 | 0.3531 | 0.3601 | 0.3652 | 0.0281 | 0.0254 | 0.0065 | 0.0077 | **0** | 0.0153 | 0.0281 |
+| dickinson2025/study2 | 8048 | llo_strategy_mix | 0.2237 | 0.4357 | 0.3254 | 0.3254 | 0.2028 | 0.4357 | 0.0619 | 0.1985 | 0.0003 | 0.0784 | **0** | 0.1390 | 0.0619 |
 | enke_graeber2023/A_beliefs | 6000 | llo_strategy_mix | 0.3310 | 0.3354 | 0.3142 | 0.2424 | 0.2237 | 0.2553 | 0.1155 | 0.2155 | 0.0490 | 0.1555 | **0** | 0.1985 | 0.1076 |
 | enke_graeber2023/A_beliefs_default | 1296 | llo_strategy_mix | 0.7292 | 0.5625 | 0.5071 | 0.3285 | 0.1953 | 0.4640 | 0.1000 | 0.2901 | 0.0113 | 0.1804 | **0** | 0.2485 | 0.0787 |
 | enke_graeber2023/B_beliefs | 5834 | llo_strategy_mix | 0.3113 | 0.2361 | 0.2308 | 0.1253 | 0.1001 | 0.1569 | 0.1006 | 0.1559 | 0.0425 | 0.1303 | **0** | 0.1888 | 0.0756 |
@@ -29,19 +30,19 @@ Score: `cv_nll_per_trial` (lower is better). Fits are pooled per study; CV holds
 
 ## Wins
 
-- bayes_noise: 0 of 20 studies
-- bayes_prob_noise: 0 of 20 studies
-- bayes_sampler: 0 of 20 studies
-- bayesian_sampler: 1 of 20 studies
-- compression_logodds_noise: 0 of 20 studies
-- linear_compression: 1 of 20 studies
-- llo_bias: 0 of 20 studies
-- llo_prob_noise: 1 of 20 studies
-- llo_repeat_prior: 1 of 20 studies
-- llo_sampler: 2 of 20 studies
-- llo_strategy_mix: 12 of 20 studies
-- memory_index_sampler: 1 of 20 studies
-- weak_strong_evidence: 1 of 20 studies
+- bayes_noise: 0 of 21 studies
+- bayes_prob_noise: 0 of 21 studies
+- bayes_sampler: 0 of 21 studies
+- bayesian_sampler: 1 of 21 studies
+- compression_logodds_noise: 0 of 21 studies
+- linear_compression: 1 of 21 studies
+- llo_bias: 0 of 21 studies
+- llo_prob_noise: 1 of 21 studies
+- llo_repeat_prior: 1 of 21 studies
+- llo_sampler: 2 of 21 studies
+- llo_strategy_mix: 13 of 21 studies
+- memory_index_sampler: 1 of 21 studies
+- weak_strong_evidence: 1 of 21 studies
 
 ## Best theory per `noise` (minimum over `mean_rule`), difference per trial
 
@@ -51,6 +52,7 @@ Score: `cv_nll_per_trial` (lower is better). Fits are pooled per study; CV holds
 | augenblick2025/1b | logodds_gaussian | **0** | 0.0338 | 0.0203 |
 | augenblick2025/2 | probability_gaussian | 0.0314 | **0** | 0.0027 |
 | buser2018/main | logodds_gaussian | **0** | 0.0254 | 0.0077 |
+| dickinson2025/study2 | logodds_gaussian | **0** | 0.1985 | 0.0784 |
 | enke_graeber2023/A_beliefs | logodds_gaussian | **0** | 0.2155 | 0.1555 |
 | enke_graeber2023/A_beliefs_default | logodds_gaussian | **0** | 0.2901 | 0.1804 |
 | enke_graeber2023/B_beliefs | logodds_gaussian | **0** | 0.1559 | 0.1253 |
@@ -68,8 +70,8 @@ Score: `cv_nll_per_trial` (lower is better). Fits are pooled per study; CV holds
 | xie_hayes2022/expt2 | sampling | 0.1754 | 0.4798 | **0** |
 | xie_hayes2022/expt3 | sampling | 0.0411 | 0.0046 | **0** |
 
-Wins: logodds_gaussian 14, probability_gaussian 2, sampling 4
-Total difference per trial summed over studies: logodds_gaussian 0.295, probability_gaussian 3.033, sampling 2.090
+Wins: logodds_gaussian 15, probability_gaussian 2, sampling 4
+Total difference per trial summed over studies: logodds_gaussian 0.295, probability_gaussian 3.232, sampling 2.168
 
 ## Best theory per `mean_rule` (minimum over `noise`), difference per trial
 
@@ -79,6 +81,7 @@ Total difference per trial summed over studies: logodds_gaussian 0.295, probabil
 | augenblick2025/1b | strategy_mixture | 0.0338 | 0.0203 | 0.0238 | 0.0336 | **0** | 0.0456 |
 | augenblick2025/2 | logodds_weighting | 0.0555 | 0.0007 | 0.0596 | **0** | 0.0365 | 0.0314 |
 | buser2018/main | strategy_mixture | 0.3886 | 0.3531 | 0.0153 | 0.0077 | **0** | 0.0281 |
+| dickinson2025/study2 | strategy_mixture | 0.2237 | 0.2028 | 0.1390 | 0.0619 | **0** | 0.0619 |
 | enke_graeber2023/A_beliefs | strategy_mixture | 0.3142 | 0.2237 | 0.1985 | 0.1155 | **0** | 0.1076 |
 | enke_graeber2023/A_beliefs_default | strategy_mixture | 0.5071 | 0.1953 | 0.2485 | 0.1000 | **0** | 0.0787 |
 | enke_graeber2023/B_beliefs | strategy_mixture | 0.2308 | 0.1001 | 0.1888 | 0.1006 | **0** | 0.0756 |
@@ -96,8 +99,8 @@ Total difference per trial summed over studies: logodds_gaussian 0.295, probabil
 | xie_hayes2022/expt2 | compression | 0.4778 | **0** | 0.3449 | 0.2998 | 0.2899 | 0.2373 |
 | xie_hayes2022/expt3 | logodds_weighting | 0.0373 | 0.0298 | 0.0216 | **0** | 0.0417 | 0.0411 |
 
-Wins: bayes 0, compression 2, likelihood_estimation 1, logodds_weighting 3, strategy_mixture 13, weak_strong_weighting 1
-Total difference per trial summed over studies: bayes 6.036, compression 3.600, likelihood_estimation 2.975, logodds_weighting 2.078, strategy_mixture 0.470, weak_strong_weighting 2.227
+Wins: bayes 0, compression 2, likelihood_estimation 1, logodds_weighting 3, strategy_mixture 14, weak_strong_weighting 1
+Total difference per trial summed over studies: bayes 6.260, compression 3.803, likelihood_estimation 3.114, logodds_weighting 2.140, strategy_mixture 0.470, weak_strong_weighting 2.289
 
 ## Parameter estimates
 
@@ -109,6 +112,7 @@ Total difference per trial summed over studies: bayes 6.036, compression 3.600, 
 | augenblick2025/1b | 0.15 | 0.333 | 0.298 | 0.35 |
 | augenblick2025/2 | 0.226 | 0.209 | 0.0564 | 0.0691 |
 | buser2018/main | 0.745 | 0.0983 | 0.316 | 0.687 |
+| dickinson2025/study2 | 1.03 | 0.105 | 0.202 | 0.194 |
 | enke_graeber2023/A_beliefs | 0.787 | 0.53 | 0.237 | 0.729 |
 | enke_graeber2023/A_beliefs_default | 1.6 | 0.538 | 0.0873 | 0.474 |
 | enke_graeber2023/B_beliefs | 0.916 | 0.6 | 0.434 | 0.737 |
@@ -134,6 +138,7 @@ Total difference per trial summed over studies: bayes 6.036, compression 3.600, 
 | augenblick2025/1b | 0.0328 | 0.3 | 0.281 | 0.365 |
 | augenblick2025/2 | 0.051 | 0.163 | 0.0466 | 0.0718 |
 | buser2018/main | 0.142 | 0.0765 | 0.288 | 0.693 |
+| dickinson2025/study2 | 0.15 | 0.0946 | 0.164 | 0.192 |
 | enke_graeber2023/A_beliefs | 0.097 | 0.496 | 0.234 | 0.729 |
 | enke_graeber2023/A_beliefs_default | 0.0489 | 0.464 | 0.109 | 0.461 |
 | enke_graeber2023/B_beliefs | 0.103 | 0.501 | 0.428 | 0.739 |
@@ -159,6 +164,7 @@ Total difference per trial summed over studies: bayes 6.036, compression 3.600, 
 | augenblick2025/1b | 200 | 0.0322 | 0.241 | 0.271 | 0.373 |
 | augenblick2025/2 | 200 | 0.0431 | 0.153 | 0.0466 | 0.0716 |
 | buser2018/main | 14 | 0.0744 | 0.0845 | 0.294 | 0.693 |
+| dickinson2025/study2 | 10.3 | 0.0307 | 0.111 | 0.165 | 0.247 |
 | enke_graeber2023/A_beliefs | 20.9 | 0.0243 | 0.537 | 0.239 | 0.728 |
 | enke_graeber2023/A_beliefs_default | 18.5 | 0.035 | 0.404 | 0.114 | 0.459 |
 | enke_graeber2023/B_beliefs | 29 | 0.0819 | 0.498 | 0.429 | 0.739 |
@@ -184,6 +190,7 @@ Total difference per trial summed over studies: bayes 6.036, compression 3.600, 
 | augenblick2025/1b | 50.1 | 0.0035 | 0.005 | 0.173 | 0.231 | 0.407 |
 | augenblick2025/2 | 200 | 0.0567 | 0.0382 | 0.161 | 0.0476 | 0.0716 |
 | buser2018/main | 14 | 0.0732 | 0.0846 | 0.0621 | 0.303 | 0.692 |
+| dickinson2025/study2 | 10.3 | 0 | 0.0307 | 0.111 | 0.165 | 0.247 |
 | enke_graeber2023/A_beliefs | 12.7 | 0.0851 | 0.0696 | 0.364 | 0.232 | 0.73 |
 | enke_graeber2023/A_beliefs_default | 16.4 | 0.0204 | 0.0116 | 0.403 | 0.0884 | 0.507 |
 | enke_graeber2023/B_beliefs | 7 | 0.0841 | 0.0539 | 0.353 | 0.44 | 0.739 |
@@ -209,6 +216,7 @@ Total difference per trial summed over studies: bayes 6.036, compression 3.600, 
 | augenblick2025/1b | 0.985 | 0.246 | 0.243 | 0.274 | 0.371 |
 | augenblick2025/2 | 0.898 | 0.217 | 0.175 | 0.0468 | 0.075 |
 | buser2018/main | 0.953 | 0.71 | 0.0726 | 0.346 | 0.692 |
+| dickinson2025/study2 | 0.998 | 1.02 | 0.0919 | 0.206 | 0.201 |
 | enke_graeber2023/A_beliefs | 0.924 | 0.886 | 0.331 | 0.238 | 0.729 |
 | enke_graeber2023/A_beliefs_default | 0.944 | 1.1 | 0.213 | 0.115 | 0.473 |
 | enke_graeber2023/B_beliefs | 0.859 | 0.938 | 0.275 | 0.458 | 0.734 |
@@ -234,6 +242,7 @@ Total difference per trial summed over studies: bayes 6.036, compression 3.600, 
 | augenblick2025/1b | 0.99 | 0.0346 | 0.289 | 0.278 | 0.367 |
 | augenblick2025/2 | 0.882 | 0.0473 | 0.162 | 0.0476 | 0.0716 |
 | buser2018/main | 0.814 | 0.132 | 0.0553 | 0.295 | 0.693 |
+| dickinson2025/study2 | 1 | 0.15 | 0.0946 | 0.164 | 0.192 |
 | enke_graeber2023/A_beliefs | 0.794 | 0.104 | 0.377 | 0.233 | 0.73 |
 | enke_graeber2023/A_beliefs_default | 0.939 | 0.0351 | 0.459 | 0.126 | 0.456 |
 | enke_graeber2023/B_beliefs | 0.822 | 0.0988 | 0.403 | 0.433 | 0.739 |
@@ -259,6 +268,7 @@ Total difference per trial summed over studies: bayes 6.036, compression 3.600, 
 | augenblick2025/1b | 0.998 | 0.989 | 0.157 | 0.326 | 0.296 | 0.351 |
 | augenblick2025/2 | 0.81 | 0.711 | 0.229 | 0.161 | 0.0513 | 0.0708 |
 | buser2018/main | 1.01 | 0.3 | 0.339 | 0.159 | 0.314 | 0.686 |
+| dickinson2025/study2 | 1.03 | 0.343 | 0.556 | 0.151 | 0.215 | 0.177 |
 | enke_graeber2023/A_beliefs | 0.858 | 0.366 | 0.667 | 0.323 | 0.236 | 0.729 |
 | enke_graeber2023/A_beliefs_default | 0.884 | 0.154 | 0.804 | 0.233 | 0.109 | 0.474 |
 | enke_graeber2023/B_beliefs | 0.509 | 0.45 | 1.03 | 0.222 | 0.439 | 0.739 |
@@ -284,6 +294,7 @@ Total difference per trial summed over studies: bayes 6.036, compression 3.600, 
 | augenblick2025/1b | 0.998 | 0.999 | 0.0328 | 0.299 | 0.281 | 0.365 |
 | augenblick2025/2 | 0.828 | 0.713 | 0.0471 | 0.163 | 0.048 | 0.071 |
 | buser2018/main | 0.995 | 0.284 | 0.0627 | 0.149 | 0.307 | 0.69 |
+| dickinson2025/study2 | 1.08 | 0.271 | 0.0616 | 0.176 | 0.212 | 0.191 |
 | enke_graeber2023/A_beliefs | 0.79 | 0.433 | 0.0925 | 0.383 | 0.234 | 0.73 |
 | enke_graeber2023/A_beliefs_default | 1 | 0.125 | 0.0227 | 0.437 | 0.152 | 0.44 |
 | enke_graeber2023/B_beliefs | 0.368 | 0.703 | 0.102 | 0.406 | 0.429 | 0.739 |
@@ -309,6 +320,7 @@ Total difference per trial summed over studies: bayes 6.036, compression 3.600, 
 | augenblick2025/1b | 0.998 | 0.99 | 0.153 | 0.0182 | 0.32 | 0.299 | 0.343 |
 | augenblick2025/2 | 0.804 | 0.741 | 0.233 | 0.0372 | 0.156 | 0.0529 | 0.0702 |
 | buser2018/main | 1.01 | 0.353 | 0.363 | 0.121 | 0.151 | 0.292 | 0.669 |
+| dickinson2025/study2 | 1.04 | 0.448 | 0.635 | 0.168 | 0.138 | 0.195 | 0.145 |
 | enke_graeber2023/A_beliefs | 0.775 | 0.487 | 0.678 | 0.203 | 0.304 | 0.155 | 0.722 |
 | enke_graeber2023/A_beliefs_default | 0.769 | 0.242 | 1.03 | 0.23 | 0.178 | 0.0534 | 0.43 |
 | enke_graeber2023/B_beliefs | 0.449 | 0.505 | 1.04 | 0.143 | 0.198 | 0.362 | 0.739 |
@@ -334,6 +346,7 @@ Total difference per trial summed over studies: bayes 6.036, compression 3.600, 
 | augenblick2025/1b | 0.997 | 0.982 | 200 | 0.0324 | 0.239 | 0.271 | 0.373 |
 | augenblick2025/2 | 0.823 | 0.71 | 200 | 0.0345 | 0.159 | 0.0482 | 0.0709 |
 | buser2018/main | 0.993 | 0.29 | 54.5 | 0.0273 | 0.144 | 0.312 | 0.691 |
+| dickinson2025/study2 | 1.05 | 0.283 | 42.6 | 0.0068 | 0.177 | 0.202 | 0.217 |
 | enke_graeber2023/A_beliefs | 0.822 | 0.391 | 24.4 | 0.014 | 0.385 | 0.235 | 0.73 |
 | enke_graeber2023/A_beliefs_default | 0.964 | 0.125 | 87.2 | 0.005 | 0.39 | 0.118 | 0.463 |
 | enke_graeber2023/B_beliefs | 0.487 | 0.522 | 12 | 0.0356 | 0.324 | 0.434 | 0.738 |
@@ -359,6 +372,7 @@ Total difference per trial summed over studies: bayes 6.036, compression 3.600, 
 | augenblick2025/1b | 1.01 | 0.973 | 0.272 | 0.017 | 0.12 | 0.0009 | 0.182 | 0.294 | 0.33 |
 | augenblick2025/2 | 0.806 | 0.745 | 0.234 | 0.0377 | 0.0111 | 0.0031 | 0.153 | 0.0515 | 0.0702 |
 | buser2018/main | 1.01 | 0.349 | 0.358 | 0.119 | 0.0141 | 0.0163 | 0.134 | 0.273 | 0.668 |
+| dickinson2025/study2 | 1.04 | 0.446 | 0.633 | 0.167 | 0.0013 | 0.0049 | 0.134 | 0.191 | 0.142 |
 | enke_graeber2023/A_beliefs | 0.806 | 0.434 | 0.654 | 0.177 | 0.106 | 0.0422 | 0.257 | 0.184 | 0.679 |
 | enke_graeber2023/A_beliefs_default | 0.783 | 0.232 | 1 | 0.227 | 0.0318 | 0.0009 | 0.169 | 0.0695 | 0.407 |
 | enke_graeber2023/B_beliefs | 0.543 | 0.45 | 1.06 | 0.135 | 0.147 | 0.0091 | 0.196 | 0.275 | 0.738 |
@@ -384,6 +398,7 @@ Total difference per trial summed over studies: bayes 6.036, compression 3.600, 
 | augenblick2025/1b | 84 | 0.525 | 0.0264 | 0.196 | 0.272 | 0.369 |
 | augenblick2025/2 | 100 | 5 | 0.0404 | 0.147 | 0.0467 | 0.0716 |
 | buser2018/main | 7.58 | 4.21 | 0.044 | 0.148 | 0.311 | 0.691 |
+| dickinson2025/study2 | 4.61 | 1.49 | 0.0172 | 0.175 | 0.237 | 0.216 |
 | enke_graeber2023/A_beliefs | 10.7 | 1.15 | 0.0197 | 0.448 | 0.249 | 0.725 |
 | enke_graeber2023/A_beliefs_default | 4.43 | 2.5 | 0.0125 | 0.426 | 0.154 | 0.443 |
 | enke_graeber2023/B_beliefs | 14 | 0.642 | 0.0733 | 0.417 | 0.434 | 0.738 |
@@ -409,6 +424,7 @@ Total difference per trial summed over studies: bayes 6.036, compression 3.600, 
 | augenblick2025/1b | 0.982 | 1.04 | 0.772 | 0.272 | 0.208 | 0.269 | 0.375 |
 | augenblick2025/2 | 0.829 | 0.482 | 0.618 | 0.226 | 0.159 | 0.052 | 0.0699 |
 | buser2018/main | 1.01 | 0.287 | 0.732 | 0.339 | 0.159 | 0.314 | 0.686 |
+| dickinson2025/study2 | 1.03 | 0.359 | 0.519 | 0.556 | 0.151 | 0.215 | 0.177 |
 | enke_graeber2023/A_beliefs | 0.855 | 0.478 | 0.646 | 0.666 | 0.313 | 0.236 | 0.729 |
 | enke_graeber2023/A_beliefs_default | 0.865 | 0.412 | 0.442 | 0.75 | 0.241 | 0.111 | 0.473 |
 | enke_graeber2023/B_beliefs | 0.434 | 0.765 | 0.655 | 0.965 | 0.229 | 0.445 | 0.74 |

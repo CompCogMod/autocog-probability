@@ -664,6 +664,54 @@ This step starts the design question for the new study: a test of 30 or fewer it
 - Choose a robust test (maximin over studies) for β with these item features. This also needs fitting the 13 theories to Dickinson so it can join the model view.
 - Cross-domain stability.
 
+### 2026-12-03 — A short test for β that works across populations
+
+**Dickinson fitted.** All 13 theories were fitted to Dickinson Study 2 (5-fold CV, 5 starts) and merged into `results/probability_updating/comparison/` (21 studies).
+- `llo_strategy_mix` wins narrowly over `llo_repeat_prior`: 2.744 vs 2.744 nats per trial.
+- The fitted integrators are close to Bayes on the prior (α 1.04) and conservative on the evidence (β 0.45). People repeat the prior on 17% of trials, give the evidence-only or 50% answer almost never, and lapse on 13%.
+- Win counts by `mean_rule`: strategy mixture 14 of 21. By noise: log-odds 15, sampling 4, probability 2.
+
+**Item selection for β** (`main_probability_beta_test.py`; results in `results/probability_updating/beta_test/`).
+- **Candidate items:** a stated prior (10–90%) × one signal of 60–97% accuracy, for or against H.
+- **People:** each study's fitted `llo_strategy_mix`, with a person-specific α and β (β at the study's value and ± τ_β). σ, the shortcut shares, lapses and rounding stay at the study's values.
+- **Criterion:** reliability = 1 − posterior var(β)/τ_β², with α estimated alongside and the study's spreads as the prior. 13 studies, Tappin excluded.
+- **Assembly:** greedy, each item at most twice, raising the worst study's reliability (ties broken by the mean).
+- **Calibration.** The model takes its own noise model as exact, so it overstates reliability. Each study's own items are scored at its own length and compared with its observed split-half reliability. The ratio of error variances, k, rescales that study's predictions.
+  - k is 1.4–4.5 for the urn and political studies, and 0.3–0.6 for Xie & Hayes and Hill 1, where the model *under*states reliability.
+  - Applying k to quite different items is an assumption.
+
+**Results at 30 trials** (calibrated reliability; worst and median study):
+
+| design | worst | median |
+|---|---|---|
+| robust test: 97% signals, priors 10–80%, for and against H | 0.74 | 0.93 |
+| robust test with signals capped at 90% | 0.54 | 0.86 |
+| mixed 75/90/97% signals, priors 20–80% | 0.59 | 0.89 |
+| whole grid evenly | 0.49 | 0.84 |
+| 75% signals only (a common design) | 0.22 | 0.63 |
+| each study's own items | 0.53 | 0.79 |
+
+- **The choice is driven by evidence strength, not by population.** The robust test and the test best on average are the same: every item uses the strongest available signal, spread over priors with for/against balanced.
+  - It sits at the edge of the grid. Under constant log-odds noise, information keeps growing with evidence strength until answers hit the ends of the scale.
+  - Using 75% signals only costs a lot: median 0.63, and 0.22 in the worst study.
+- **The worst study is always Xie & Hayes 2.** People there differ little (τ_β 0.08) and answer on a 0–10 scale. Its own items include multi-signal evidence (|log LR| about 6), beyond this grid, which gives 0.87.
+  - So a 0–100 response scale matters, and so may evidence stronger than a single 97% signal.
+- **At 15 and 20 trials,** the robust test gives a calibrated median of 0.87 and 0.90, and a worst of 0.59 and 0.65.
+- **The simulation confirms the Fisher predictions.** 300 simulated people per study answered the robust test.
+  - Their β, estimated by the strategy-mix likelihood (MAP, grid start), correlates with the true β as predicted: r² 0.54–1.00 against 0.49–1.00 predicted.
+  - L-BFGS alone, started at the population values, sometimes stopped early; the grid start fixes this.
+- **Scoring matters.** The plain per-person regression of reported on prior log-odds and log LR loses a lot on this test: 0.47 in Hill 1 against 0.87, and 0.77–0.79 in Augenblick 1a/1b against 0.95–0.99.
+  - With strong evidence, many answers sit at 97–100% or are shortcut answers, and the regression clips or chases them. The test should be scored with a model that includes the shortcuts.
+
+**Caveats:**
+- **Very strong evidence is an extrapolation.** Answers at |log LR| 3.5 are taken to follow the same log-odds weighting and noise as at 1.1. If people weight strong evidence differently (Augenblick's over-/under-reaction by signal strength, our `weak_strong_evidence` theory), a test with only 97% signals measures β at one strength.
+- **α and the shortcut rates are treated as nuisances.** Only β's reliability was the target.
+
+**Recommendation for the pilot:**
+- Spread 30 items over priors 20–80%, balanced for and against H, with mostly strong signals (90–97%) plus some 75% ones. The mixed design gives up little (0.89 vs 0.93 median) and can test whether β depends on strength.
+- Use a 0–100 response scale.
+- Score with the strategy-mixture model, not the plain regression.
+
 ## Open items / next steps
 
 1. **Next design rounds.** The calibration is fixed (2026-11-26). Options:
