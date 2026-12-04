@@ -758,6 +758,50 @@ The planned study measures each person's conservatism twice: once with abstract 
 - **Sample size.** With 30 items per study (reliability about 0.85 each), a true correlation of 0.8 would show as about 0.68, and 1.0 as about 0.85. Telling those apart with 80% power at α = .05 needs about 50 people (Fisher z, one sample), and more once the uncertainty in the reliabilities themselves is counted. Telling 0.9 from 1.0 (0.77 vs 0.85 observed) needs about 130 or more.
 - **Shortcut rates should be scored per study.** The repeat-the-prior rate may be one of the more domain-specific parts.
 
+### 2026-12-03 — How many items, and how long will the study take?
+
+`main_probability_test_length.py` → `results/probability_updating/test_length/`.
+
+**Question.** How short can the β test be, and how long will a session take?
+
+**Method.**
+- **Reliability by length.** Two item mixes are shortened or lengthened from 10 to 40 scoring items, keeping their proportions:
+  - the pilot mix (12 items at 97%, 12 at 90%, 6 at 75%);
+  - its 97% items alone.
+- Reliability is predicted as in the short-test analysis: Fisher information under each of the 13 study populations, calibrated to each study's observed split-half reliability.
+- As a reference, the existing studies' observed split-half reliability for β on their own items, projected by Spearman-Brown (12 studies, Tappin left out).
+- **Time per item.** Per-person mean seconds per trial, with trials capped at 5 min. Two kinds of timer:
+  - timers that cover the whole problem page: Enke & Graeber A, Augenblick 1a and 1b;
+  - timers that start once the problem is shown: Hill, Dickinson, Xie & Hayes. These are a floor.
+- **Session length** = items × time per item + 5.75 min of assumed fixed time: consent, instructions, practice, checks, debrief.
+
+**Results.**
+
+| target | 97% only | pilot mix | existing items |
+|---|---|---|---|
+| median ≥ 0.85 | 13 items | 19 | >40 |
+| median ≥ 0.90 | 20 | 30 | >40 |
+| worst ≥ 0.70 | 25 | >40 | >40 |
+
+- **The worst population is Xie & Hayes Expt 2** for both mixes. At 30 items it reaches 0.74 (97% only) and 0.62 (pilot mix).
+- **Time per item, whole-page timers:** median person 23 s in Enke & Graeber (34 s at the 75th percentile, 49 s at the 90th), and 35–45 s in Augenblick. The first three trials are slower (23 s against 17 s later in Enke & Graeber).
+- **Answer-only timers give 5–9 s,** so most of the time goes on reading the problem.
+- **Projected session length,** using Enke & Graeber's pace:
+  - one 20-item study: 13 min for the median person (90th percentile 22);
+  - one 30-item study: 17 min (90th percentile 30);
+  - both 30-item studies in one session: 29 min (90th percentile 56).
+- At Augenblick's pace, one 30-item study takes 23–28 min.
+
+**Caveats.**
+- **Predictions are model-based,** with the same calibration and extrapolation-to-97% caveats as the short-test analysis.
+- **Proportional scaling assumes the mix stays balanced.** That is easy at 20 or more items (12 prior × direction cells), but at 10 items some cells drop out.
+- **The fixed time is a guess.** The study-2 vignettes are a little longer than Enke & Graeber's problems.
+
+**For the design.**
+- **20 items at 97%** take about 13 min per study and match the 30-item pilot mix's median reliability.
+- **Keeping the 90% and 75% items** to check whether β depends on evidence strength costs about 10 items per study.
+- **Both studies in one session** take about half an hour for the median person.
+
 ## Open items / next steps
 
 1. **Next design rounds.** The calibration is fixed (2026-11-26). Options:
