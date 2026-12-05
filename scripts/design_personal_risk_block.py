@@ -8,8 +8,8 @@ not part of the 30 items and is not used to score β.
 Event choice:
   - the six 2021 events proposed as anchors for the follow-up actuarial study
     (bayesian-optimism-cogsci22, items/clean_items.R), so the two studies share items;
-  - plus the four Powell events that best tell people apart among those that meet that
-    study's item rules (base rate 5-95%, low agency) and are not already near-duplicates.
+  - plus the only four other Powell events that meet that
+    study's item rules (base rate 5-95%, with a warning above 80%; low agency) and are not near-duplicates.
 Events with high agency (income, marriage, weight, press) are left out: in Powell's data
 people mostly keep their first answer on them, and they tell people apart worst.
 
@@ -68,10 +68,12 @@ def reason(j: int) -> str:
     if j in ANCHORS:
         return "anchor in the follow-up actuarial study"
     if j in ADDED:
-        return "added: among the best-discriminating events that meet the follow-up study's rules"
+        return "added: the other Powell events that meet the follow-up study's rules"
     rate = EVENTS[j][1]
-    if rate < 5 or rate > 80:
-        return f"left out: base rate {rate}% (outside 5–80%, so the news is nearly always one-sided)"
+    if rate < 5:
+        return f"left out: base rate {rate}%, below the follow-up study's 5% minimum"
+    if rate > 80:
+        return f"left out: base rate {rate}%, above the follow-up study's 80% warning level (news nearly always one-sided)"
     if j in HIGH_AGENCY:
         return "left out: high agency (many people keep their first answer)"
     return "left out: reserve"
@@ -111,7 +113,7 @@ def split_half(t: pd.DataFrame, events: list[int], free_alpha: bool, n: int, rng
     return float(np.mean(vals))
 
 
-def reliability_table() -> tuple[pd.DataFrame, tuple[float, float, float]]:
+def reliability_table(ev: pd.DataFrame) -> tuple[pd.DataFrame, tuple[float, float, float]]:
     t = load_trials(COMBINED, datasets=["powell2022"])
     t["event"] = t["trial"] + 1
     eps = 0.01
@@ -120,7 +122,7 @@ def reliability_table() -> tuple[pd.DataFrame, tuple[float, float, float]]:
     rng = np.random.default_rng(0)
     sets = [("all 20 Powell events", list(EVENTS)), ("the 6 anchors", ANCHORS),
             ("anchors + assault, car break-in (8)", ANCHORS + ADDED[:2]), ("**proposed block (10)**", BLOCK),
-            ("the 10 best-discriminating events (chosen on these data)", [1, 9, 10, 6, 4, 3, 7, 20, 12, 15]),
+            ("the 10 best-discriminating events (chosen on these data)", ev.nlargest(10, "discrimination")["event"].tolist()),
             ("the 8 high-agency events", HIGH_AGENCY)]
     rows = []
     for name, ev in sets:
@@ -186,7 +188,9 @@ def write_markdown(ev: pd.DataFrame, rel: pd.DataFrame, rand, secs, path: Path) 
     for r in rel.itertuples():
         L.append(f"| {r.events} | {r.k} | {f2(r.split_half_alpha1)} | {f2(r.split_half_alpha_free)} | {100 * r.repeat_rate:.0f}% |")
     L += ["", f"Random sets of 10 of the 20 events: median {rand[0]:.2f} (10th–90th percentile {rand[1]:.2f}–{rand[2]:.2f}). "
-          "The proposed block is above that range, though it was not chosen on these data alone. With α free, five "
+          "The proposed block is above that range, though it was not chosen on these data alone. The ten events that "
+          "discriminate best here do a little better, but they were chosen on these same data, so their figure is "
+          "optimistic: building on the anchors costs little. With α free, five "
           "events per half are too few to separate α from β well. The 8 high-agency events do worse than 8 events of the "
           "proposed block, as expected from how often people keep their first answer on them.", "",
           "This is a floor for a new study in one respect. Part of the evidence is the person's own average-person answer, "
@@ -208,8 +212,15 @@ def write_markdown(ev: pd.DataFrame, rel: pd.DataFrame, rand, secs, path: Path) 
         L.append(f"| {rho:.1f} | {a:.2f} | {n_for_r(a)} | {b:.2f} | {n_for_r(b)} |")
     uu = 0.5 * 0.90
     L += ["", f"For comparison, the urn-to-domain correlation of β (both at 0.90) for a true correlation of 0.5 would be "
-          f"observed at {uu:.2f} and need {n_for_r(uu)} people. A block correlation that is clearly lower than the urn-to-domain one "
-          "would say that updating about one's own future is a different skill, not just a noisier measure of the same one.", "",
+          f"observed at {uu:.2f} and need {n_for_r(uu)} people.", "",
+          "**Open: how to score the block.** The figures above score each person's block β by least squares with α fixed "
+          "at 1, while the 30 items are scored with the strategy-mixture model. The least-squares score folds in "
+          "repeat-the-prior (in Powell it correlates −0.74 with repeat-the-prior rate, against −0.26 for β from trials that "
+          "were not repeats), and each person's noisy average-person answer shrinks it by a person-specific amount. So the "
+          "block score is not yet β in the same sense as the 30-item score, and a low correlation between them could come "
+          "from that mismatch rather than from a different skill. Options: score the block with the strategy-mixture model "
+          "and the base rate as a latent belief (as evid-reasoning's Powell model does), or compare least-squares scores on "
+          "both. Until then, the reliability and the people needed describe the least-squares score.", "",
           "## Placement", "",
           "- **After the scoring items**, at the end of the last session, so the personal-risk questions cannot affect the β "
           "measure. If the two studies run as separate sessions, it goes at the end of whichever comes second.",
@@ -236,7 +247,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     ev = event_table()
     ev.round(4).to_csv(OUT / "personal_risk_block.csv", index=False)
-    rel, rand = reliability_table()
+    rel, rand = reliability_table(ev)
     secs = minutes_per_event()
     write_markdown(ev, rel, rand, secs, OUT / "personal_risk_block.md")
     print(rel.round(2).to_string(index=False))

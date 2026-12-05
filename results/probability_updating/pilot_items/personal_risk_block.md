@@ -25,17 +25,17 @@ Discrimination is each event's item-rest correlation in Powell's data. *Kept fir
 | 9 | have cataracts | 65% | negative | yes | 0.28 | 11% | 2.23 | anchor in the follow-up actuarial study |
 | 12 | live past 90 years old | 11% | positive | yes | 0.21 | 31% | 0.92 | anchor in the follow-up actuarial study |
 | 5 | suffer a stroke | 17% | negative | yes | 0.19 | 26% | 0.79 | anchor in the follow-up actuarial study |
-| 6 | be physically assaulted by a stranger | 26% | negative | yes | 0.45 | 25% | 1.29 | added: among the best-discriminating events that meet the follow-up study's rules |
-| 1 | be a victim of a car break-in | 76% | negative | yes | 0.33 | 21% | 2.39 | added: among the best-discriminating events that meet the follow-up study's rules |
-| 7 | be diagnosed with any kind of cancer | 40% | negative | yes | 0.25 | 26% | 1.00 | added: among the best-discriminating events that meet the follow-up study's rules |
-| 3 | suffer heart failure | 31% | negative | yes | 0.25 | 25% | 0.97 | added: among the best-discriminating events that meet the follow-up study's rules |
-| 10 | be diagnosed with skin cancer | 3% | negative |  | 0.36 | 13% | 2.19 | left out: base rate 3% (outside 5–80%, so the news is nearly always one-sided) |
+| 6 | be physically assaulted by a stranger | 26% | negative | yes | 0.45 | 25% | 1.29 | added: the other Powell events that meet the follow-up study's rules |
+| 1 | be a victim of a car break-in | 76% | negative | yes | 0.33 | 21% | 2.39 | added: the other Powell events that meet the follow-up study's rules |
+| 7 | be diagnosed with any kind of cancer | 40% | negative | yes | 0.25 | 26% | 1.00 | added: the other Powell events that meet the follow-up study's rules |
+| 3 | suffer heart failure | 31% | negative | yes | 0.25 | 25% | 0.97 | added: the other Powell events that meet the follow-up study's rules |
+| 10 | be diagnosed with skin cancer | 3% | negative |  | 0.36 | 13% | 2.19 | left out: base rate 3%, below the follow-up study's 5% minimum |
 | 8 | become divorced | 45% | negative |  | 0.32 | 57% | 0.63 | left out: high agency (many people keep their first answer) |
-| 11 | become a homeowner | 82% | positive |  | 0.29 | 55% | 1.63 | left out: base rate 82% (outside 5–80%, so the news is nearly always one-sided) |
+| 11 | become a homeowner | 82% | positive |  | 0.29 | 55% | 1.63 | left out: base rate 82%, above the follow-up study's 80% warning level (news nearly always one-sided) |
 | 15 | have the financial security to retire comfortably at 65 | 22% | positive |  | 0.25 | 37% | 0.98 | left out: high agency (many people keep their first answer) |
-| 16 | live past 100 years old | 1% | positive |  | 0.23 | 33% | 1.65 | left out: base rate 1% (outside 5–80%, so the news is nearly always one-sided) |
+| 16 | live past 100 years old | 1% | positive |  | 0.23 | 33% | 1.65 | left out: base rate 1%, below the follow-up study's 5% minimum |
 | 17 | be in a marriage that lasts at least 10 years | 61% | positive |  | 0.21 | 61% | 1.03 | left out: high agency (many people keep their first answer) |
-| 14 | have an achievement recognized by the press | 3% | positive |  | 0.16 | 53% | 1.36 | left out: base rate 3% (outside 5–80%, so the news is nearly always one-sided) |
+| 14 | have an achievement recognized by the press | 3% | positive |  | 0.16 | 53% | 1.36 | left out: base rate 3%, below the follow-up study's 5% minimum |
 | 18 | be earning more than $75k/yr within 5 years | 16% | positive |  | 0.15 | 57% | 1.10 | left out: high agency (many people keep their first answer) |
 | 19 | be earning more than $100k/yr within 5 years | 9% | positive |  | 0.09 | 61% | 0.97 | left out: high agency (many people keep their first answer) |
 | 13 | maintain a healthy weight | 58% | positive |  | 0.08 | 47% | 1.04 | left out: high agency (many people keep their first answer) |
@@ -52,10 +52,10 @@ From Powell's data: the mean Spearman-Brown split-half over random half-splits o
 | the 6 anchors | 6 | 0.43 | – | 23% |
 | anchors + assault, car break-in (8) | 8 | 0.62 | 0.51 | 24% |
 | **proposed block (10)** | 10 | 0.65 | 0.53 | 25% |
-| the 10 best-discriminating events (chosen on these data) | 10 | 0.63 | 0.58 | 25% |
+| the 10 best-discriminating events (chosen on these data) | 10 | 0.67 | 0.58 | 29% |
 | the 8 high-agency events | 8 | 0.54 | 0.44 | 54% |
 
-Random sets of 10 of the 20 events: median 0.56 (10th–90th percentile 0.50–0.62). The proposed block is above that range, though it was not chosen on these data alone. With α free, five events per half are too few to separate α from β well. The 8 high-agency events do worse than 8 events of the proposed block, as expected from how often people keep their first answer on them.
+Random sets of 10 of the 20 events: median 0.56 (10th–90th percentile 0.50–0.62). The proposed block is above that range, though it was not chosen on these data alone. The ten events that discriminate best here do a little better, but they were chosen on these same data, so their figure is optimistic: building on the anchors costs little. With α free, five events per half are too few to separate α from β well. The 8 high-agency events do worse than 8 events of the proposed block, as expected from how often people keep their first answer on them.
 
 This is a floor for a new study in one respect. Part of the evidence is the person's own average-person answer, so its noise attenuates β and its reliability. Asking that question with more care (e.g. a short practice event) would help.
 
@@ -73,7 +73,9 @@ The observed correlation between β from the 30 items and β from the block is t
 | 0.5 | 0.38 | 52 | 0.32 | 76 |
 | 0.7 | 0.54 | 25 | 0.44 | 38 |
 
-For comparison, the urn-to-domain correlation of β (both at 0.90) for a true correlation of 0.5 would be observed at 0.45 and need 37 people. A block correlation that is clearly lower than the urn-to-domain one would say that updating about one's own future is a different skill, not just a noisier measure of the same one.
+For comparison, the urn-to-domain correlation of β (both at 0.90) for a true correlation of 0.5 would be observed at 0.45 and need 37 people.
+
+**Open: how to score the block.** The figures above score each person's block β by least squares with α fixed at 1, while the 30 items are scored with the strategy-mixture model. The least-squares score folds in repeat-the-prior (in Powell it correlates −0.74 with repeat-the-prior rate, against −0.26 for β from trials that were not repeats), and each person's noisy average-person answer shrinks it by a person-specific amount. So the block score is not yet β in the same sense as the 30-item score, and a low correlation between them could come from that mismatch rather than from a different skill. Options: score the block with the strategy-mixture model and the base rate as a latent belief (as evid-reasoning's Powell model does), or compare least-squares scores on both. Until then, the reliability and the people needed describe the least-squares score.
 
 ## Placement
 

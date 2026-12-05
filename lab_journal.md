@@ -853,17 +853,24 @@ The planned study measures each person's conservatism twice: once with abstract 
 
 **Link to the follow-up actuarial study.** The `bayesian-optimism-cogsci22` repository already plans a Stage 1 actuarial study (`items/`, `followup/item_bank.csv`, `sims/`). It keeps six 2021 events as anchors: die before 80, die before 70, stroke, cataracts, live past 90 and no cold next year. Its item rules require base rates of 5–95% (a warning above 80%) and low agency, and `sims/urn_block_sim.R` is the mirror image of this block: an urn block inside the actuarial study. The draft uses the same six anchors so the two studies share items. Only the anchors and the rules are taken from there; Derek's unpublished selection file is not copied.
 
-**The block.** The six anchors, plus assault, car break-in, heart failure and any cancer: the best-discriminating Powell events that meet those rules. That makes 10 events, 8 of them negative. Skin cancer, which the previous entry suggested, is out because its 3% rate breaks the 5% rule. The high-agency events (income, marriage, weight, press, retirement, divorce, home ownership) are out because people keep their first answer on about half of them. The procedure is Powell's, but it also records question order and event order, which Powell's file lacks.
+**The block.** The six anchors, plus assault, car break-in, heart failure and any cancer: the only other Powell events that meet those rules. That makes 10 events, 8 of them negative. Skin cancer, which the previous entry suggested, is out because its 3% rate breaks the 5% rule. The high-agency events (income, marriage, weight, press, retirement, divorce, home ownership) are out because people keep their first answer on about half of them. The procedure is Powell's, but it also records question order and event order, which Powell's file lacks.
 
 **Reliability, from Powell's data** (mean Spearman-Brown split-half over random splits of the events, per-person least squares).
 - With α fixed at 1, the proposed 10 give 0.65. That compares with 0.70 for all 20 events, 0.62 for the anchors plus assault and car break-in (8), and 0.43 for the anchors alone (6).
-- The 10 events that discriminate best on these same data give 0.63. Random sets of 10 give a median of 0.56 (10th–90th percentile 0.50–0.62). So the anchors cost nothing.
+- The 10 events that discriminate best on these same data give 0.67, an optimistic figure since they were chosen on these data. Random sets of 10 give a median of 0.56 (10th–90th percentile 0.50–0.62). So building on the anchors costs little.
 - With α free, five events per half are too few: 0.53.
 - The 8 high-agency events give 0.54.
 
 **Time.** About 18 s per event for the median person (28 s at the 75th percentile, 44 s at the 90th). This comes from total survey duration less an assumed 2.5 minutes of other material, so 10 events add about 3 minutes, or 7 at the 90th percentile.
 
 **What it can show.** With the block at 0.65 and the 30 items at 0.90 (median study), a true correlation of 0.5 is observed at 0.38 and needs 52 people for 80% power (76 in the worst study). A true 0.3 needs 147. The urn-to-domain correlation at the same true 0.5 needs 37.
+
+**Design review (5 Dec, evid-reasoning PR #29; Opus 5.5 because Fable credits were unavailable).**
+- *The block's score is not the 30 items' β.* The block was scored per person by least squares with α fixed at 1, which folds in repeat-the-prior (r −0.74 with repeat rate in Powell, against −0.26 for β from non-repeat trials). It is also shrunk person by person by noise in the average-person answer, while the 30 items use the strategy-mixture model. So a block-to-items correlation below the urn-to-domain one could come from the scoring mismatch, not a different skill.
+  - Fixed: that conclusion is removed, and the draft now says the reliability and power describe the least-squares score.
+  - Left open for George and Derek: how to score the block. Either the strategy-mixture model with the base rate as a latent belief (evid-reasoning's Powell model), or least-squares on both measures.
+- *The "10 best-discriminating" comparison was hand-picked wrongly* (it included the 14th-ranked event and missed the 5th–7th). Fixed: the set is now taken from the table, and it gives 0.67, not 0.63. The anchor-based block's 0.65 therefore costs a little, not nothing.
+- Not from the review: the four added events were described as the best-discriminating events that meet the rules. In fact they are the only non-anchor events that meet them, and the wording is corrected.
 
 **Open.**
 - The base rates are the 2021 figures and must be re-sourced before use, since participants are told they are true.

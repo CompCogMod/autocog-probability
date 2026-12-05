@@ -1,20 +1,20 @@
 event,in_block,anchor,wording,base_rate,valence,people,discrimination,repeat_rate,mean_abs_llr,reason
-1,True,False,be a victim of a car break-in,76,negative,184,0.334,0.212,2.3934,added: among the best-discriminating events that meet the follow-up study's rules
+1,True,False,be a victim of a car break-in,76,negative,184,0.334,0.212,2.3934,added: the other Powell events that meet the follow-up study's rules
 2,True,True,die before the age of 80,41,negative,173,0.3161,0.2023,1.005,anchor in the follow-up actuarial study
-3,True,False,suffer heart failure,31,negative,170,0.2512,0.2471,0.9716,added: among the best-discriminating events that meet the follow-up study's rules
+3,True,False,suffer heart failure,31,negative,170,0.2512,0.2471,0.9716,added: the other Powell events that meet the follow-up study's rules
 4,True,True,die before the age of 70,18,negative,186,0.4491,0.2903,0.9965,anchor in the follow-up actuarial study
 5,True,True,suffer a stroke,17,negative,184,0.1945,0.2554,0.7916,anchor in the follow-up actuarial study
-6,True,False,be physically assaulted by a stranger,26,negative,175,0.4526,0.2514,1.2882,added: among the best-discriminating events that meet the follow-up study's rules
-7,True,False,be diagnosed with any kind of cancer,40,negative,164,0.2523,0.2561,0.9964,added: among the best-discriminating events that meet the follow-up study's rules
+6,True,False,be physically assaulted by a stranger,26,negative,175,0.4526,0.2514,1.2882,added: the other Powell events that meet the follow-up study's rules
+7,True,False,be diagnosed with any kind of cancer,40,negative,164,0.2523,0.2561,0.9964,added: the other Powell events that meet the follow-up study's rules
 8,False,False,become divorced,45,negative,172,0.3221,0.5698,0.628,left out: high agency (many people keep their first answer)
 9,True,True,have cataracts,65,negative,186,0.2831,0.1075,2.2282,anchor in the follow-up actuarial study
-10,False,False,be diagnosed with skin cancer,3,negative,185,0.3561,0.1297,2.1938,"left out: base rate 3% (outside 5–80%, so the news is nearly always one-sided)"
-11,False,False,become a homeowner,82,positive,186,0.2903,0.5538,1.6264,"left out: base rate 82% (outside 5–80%, so the news is nearly always one-sided)"
+10,False,False,be diagnosed with skin cancer,3,negative,185,0.3561,0.1297,2.1938,"left out: base rate 3%, below the follow-up study's 5% minimum"
+11,False,False,become a homeowner,82,positive,186,0.2903,0.5538,1.6264,"left out: base rate 82%, above the follow-up study's 80% warning level (news nearly always one-sided)"
 12,True,True,live past 90 years old,11,positive,183,0.2146,0.3115,0.9165,anchor in the follow-up actuarial study
 13,False,False,maintain a healthy weight,58,positive,174,0.0786,0.4713,1.0393,left out: high agency (many people keep their first answer)
-14,False,False,have an achievement recognized by the press,3,positive,177,0.1577,0.5311,1.3609,"left out: base rate 3% (outside 5–80%, so the news is nearly always one-sided)"
+14,False,False,have an achievement recognized by the press,3,positive,177,0.1577,0.5311,1.3609,"left out: base rate 3%, below the follow-up study's 5% minimum"
 15,False,False,have the financial security to retire comfortably at 65,22,positive,183,0.2516,0.3661,0.9794,left out: high agency (many people keep their first answer)
-16,False,False,live past 100 years old,1,positive,141,0.2312,0.3262,1.6452,"left out: base rate 1% (outside 5–80%, so the news is nearly always one-sided)"
+16,False,False,live past 100 years old,1,positive,141,0.2312,0.3262,1.6452,"left out: base rate 1%, below the follow-up study's 5% minimum"
 17,False,False,be in a marriage that lasts at least 10 years,61,positive,166,0.2081,0.6084,1.0329,left out: high agency (many people keep their first answer)
 18,False,False,be earning more than $75k/yr within 5 years,16,positive,173,0.1478,0.5723,1.1015,left out: high agency (many people keep their first answer)
 19,False,False,be earning more than $100k/yr within 5 years,9,positive,185,0.0888,0.6054,0.9664,left out: high agency (many people keep their first answer)
