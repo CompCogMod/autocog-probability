@@ -21,7 +21,7 @@ import pandas as pd
 from common import COLUMNS, PROCESSED, REPO, validate
 
 DATASETS = ["hill2017", "tappin2020", "buser2018", "augenblick2025",
-            "enke_graeber2023", "xie_hayes2022", "howe2022", "mobius2022", "loibl2025", "dickinson2025"]
+            "enke_graeber2023", "xie_hayes2022", "howe2022", "mobius2022", "loibl2025", "dickinson2025", "powell2022"]
 # Terms don't allow redistribution: kept out of the committed all_datasets.csv.gz and
 # written only to the git-ignored all_datasets_full.csv.gz (see data/README.md).
 # dickinson2025: reported as CC BY 4.0 but not confirmed (the package states no terms), so kept

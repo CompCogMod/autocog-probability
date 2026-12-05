@@ -18,8 +18,8 @@ Under each study's fitted strategy-mixture population (13 studies), calibrated t
 | items | worst study | median study |
 |---|---|---|
 | all 30 | 0.62 | 0.90 |
-| the 12 items at 97% | 0.53 | 0.85 |
-| the 12 items at 90% | 0.32 | 0.72 |
+| the 12 items at 97% | 0.53 | 0.86 |
+| the 12 items at 90% | 0.32 | 0.73 |
 
 ## Study 1: bags of balls
 

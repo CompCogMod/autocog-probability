@@ -814,6 +814,39 @@ The planned study measures each person's conservatism twice: once with abstract 
 
 **Design review (3 Dec, Opus 5.5 because Fable credits were unavailable).** The reviewer found that the 97%-only figures held each person's shortcut shares at the study's values, which might flatter a test where evidence-only answers sit close to Bayes. Fixed by estimating the shares per person, as above; the comparison stands, with the exact-answer assumption as the remaining caveat. The reviewer also noted the repeated items and that the first-3/later times were medians over trials, not people; both fixed above.
 
+### 2026-12-05 — Powell (2022) added; does it change the pilot design?
+
+**Question.** The item analyses and the short-test selection did not include Derek Powell's 2022 life-events study (repository `bayesian-optimism-cogsci22`). Does adding it change which items the pilot should use?
+
+**Data** (`scripts/convert_data/powell2022.py`, notes in `data/processed/notes/powell2022.md`).
+- 186 people (the 197 recruited, less 11 who failed the attention check, as in the paper) × 20 life events, 10 negative and 10 positive.
+- Per event: own chance, the average person's chance, then the true base rate is shown, then own chance again. All typed 0–100.
+- Mapped as in the paper's model: prior = own chance before; posterior = own chance after; log LR = logit(true base rate) − logit(reported average chance).
+  - So the evidence is partly a report and carries its noise, which pulls β toward 0. evid-reasoning models the reported average as a noisy reading of a latent belief instead; that is not reproduced here.
+- MIT licence, so it is in the committed combined file. Response ids, dates and demographics are dropped.
+
+**Fits and reliability.**
+- `llo_strategy_mix` wins narrowly over `llo_repeat_prior` (cross-validated). α 0.99, β 0.74, σ 0.54, repeat-the-prior 20%, evidence-only 0%, 50% answers 1%, lapses 5%. Answers are heavily rounded: 49% to multiples of 5.
+- Win counts are now 15 of 22 studies for the strategy mixture, and 16 for log-odds noise.
+- Per-person regression: mean β 0.53, τ 0.27, split-half 0.67 at 20 trials (0.76 projected to 30).
+- 37% of answers equal the prior report. Repeat-the-prior is trait-like (split-half 0.78, ICC 0.19) and strongly tied to a low β (r −0.74).
+
+**Item discrimination** (`main_probability_item_discrimination.py`).
+- Powell's evidence differs between people on the same event, so items there are keyed by event (new `PERSON_SPECIFIC_EVIDENCE`). That gives 20 items with about 180 people each. Median discrimination is 0.25, and the model's ranking of the events agrees fairly well with the data (rank r 0.56).
+- Across Powell's 20 events, discrimination rises with mean evidence strength (rank r 0.27) and falls with prior extremity (−0.37) and with the share of people repeating their prior (−0.55).
+  - The last is clearer than in any other study. Events where most people keep their own estimate (earning over $100k, a 10-year marriage, healthy weight) tell people apart least.
+- Pooled over 13 studies, discrimination still rises with strength: 0.17, 0.23, 0.26, 0.27 and 0.33 from the weakest to the strongest bin, which now has 5 studies. The feature regression is unchanged in direction.
+
+**Short test, pilot list and test length**, rerun with 14 populations.
+- **The robust selection is unchanged:** the same 97% items over priors 10–80%. Xie & Hayes Expt 2 is still the worst population.
+- **Under Powell's population,** the 30-item pilot list predicts 0.91 calibrated (0.87 for its 97% half, 0.75 for its 90% half). That is above the median, so Powell is not a binding case. Its calibration factor k is 3.1: the model overstates its reliability, as for the urn studies.
+- **Test length:** medians rise by at most 0.01. 97%-only reaches 0.90 at 19 items (was 20); the pilot mix at 29 (was 30). The worst-study figures are unchanged.
+- One unrelated change surfaced: Enke & Graeber B's calibration factor is now 1.6 (was 1.4 in the committed short-test output), lowering its figures by about 0.04. Its data, fits and reliability are unchanged by this step, so the old output was stale.
+
+**For the pilot.**
+- **No change to the item list.** Powell supports strong evidence and moderate priors, and adds that items which invite people to keep their prior measure β poorly.
+- **Repeat-the-prior is the risk for self-relevant items.** If personal-risk items are added (for example a Powell-style block, to ask whether β from stated-base-rate problems predicts updating about one's own future), pick events with mid-range base rates and low repeat rates in Powell: car break-in, cataracts, skin cancer, assault and dying before 70 discriminate best (0.28–0.45). Avoid income and relationship events. Whether to add such a block is a design decision; nothing is changed yet.
+
 ## Open items / next steps
 
 1. **Next design rounds.** The calibration is fixed (2026-11-26). Options:

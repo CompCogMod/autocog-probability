@@ -52,6 +52,8 @@ from src.theory import Theory
 REPO = Path(__file__).resolve().parent
 OUT = REPO / "results" / "probability_updating" / "item_discrimination"
 FITS = REPO / "results" / "probability_updating" / "comparison" / "fits.csv"
+# Datasets whose log LR is built from a person's own report, so it differs between people on the same item.
+PERSON_SPECIFIC_EVIDENCE = {"powell2022"}
 THEORY = "llo_strategy_mix"
 GRID_PRIORS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
 GRID_LLR = [0.2, 0.4, 0.69, 1.1, 1.39, 1.79, 2.2, 2.77, 3.4]      # accuracy 0.55 ... 0.97, one signal
@@ -104,6 +106,10 @@ def empirical_items(d: pd.DataFrame, use_alpha: bool, min_people: int) -> pd.Dat
     d["repeat"] = (d["response"] - d["prior"]).abs() < mr.EXACT
     d["confirms"] = np.sign(lp) * np.sign(d["log_lr"])            # +1 agrees with the prior, -1 against, 0 prior 50%
     d["item"] = item_key(d) + "|r" + d["round"].astype(int).astype(str) + "|llr" + d["log_lr"].round(2).astype(str)
+    # Where the evidence is computed from the person's own report (powell2022: true base rate against their
+    # estimate of it), no two people share a log LR, so the item is the event; its strength is the mean |log LR|.
+    own = d["dataset"].isin(PERSON_SPECIFIC_EVIDENCE) if "dataset" in d else pd.Series(False, index=d.index)
+    d.loc[own, "item"] = item_key(d[own]) + "|r" + d.loc[own, "round"].astype(int).astype(str)
     d = d[d["log_lr"].abs() > 0.1]                                # uninformative evidence says nothing about β
     rows = []
     for item, g in d.groupby("item"):

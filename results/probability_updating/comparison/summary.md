@@ -21,6 +21,7 @@ Score: `cv_nll_per_trial` (lower is better). Fits are pooled per study; CV holds
 | howe2022/exp3 | 300 | linear_compression | 0.0552 | 0.0571 | 0.0572 | 0.0000 | 0.0158 | **0** | 0.0158 | 0.0000 | 0.0169 | 0.0000 | 0.0169 | 0.0003 | 0.0158 |
 | mobius2022/main | 4230 | llo_strategy_mix | 0.9387 | 0.9690 | 0.9563 | 0.7338 | 0.7811 | 0.7494 | 0.1932 | 0.1976 | 0.0098 | 0.1775 | **0** | 0.1994 | 0.1932 |
 | mobius2022/robot | 312 | llo_strategy_mix | 0.6000 | 0.7277 | 0.7037 | 0.5830 | 0.5817 | 0.5955 | 0.2610 | 0.3366 | 0.0426 | 0.2826 | **0** | 0.3120 | 0.2610 |
+| powell2022/main | 3720 | llo_strategy_mix | 0.3291 | 0.5829 | 0.4128 | 0.3747 | 0.2916 | 0.5829 | 0.1453 | 0.4507 | 0.0020 | 0.2503 | **0** | 0.2421 | 0.1352 |
 | tappin2020/S1 | 7872 | llo_sampler | 0.0337 | 0.0775 | 0.0216 | 0.0155 | 0.0183 | 0.0776 | 0.0245 | 0.0547 | 0.0116 | **0** | 0.0120 | 0.0168 | 0.0245 |
 | tappin2020/S2 | 15872 | llo_strategy_mix | 0.2612 | 0.2853 | 0.2638 | 0.2157 | 0.2108 | 0.2272 | 0.0248 | 0.0522 | 0.0045 | 0.0141 | **0** | 0.0520 | 0.0241 |
 | tappin2020/control | 8032 | llo_strategy_mix | 0.0430 | 0.0583 | 0.0249 | 0.0227 | 0.0307 | 0.0576 | 0.0371 | 0.0549 | 0.0007 | 0.0170 | **0** | 0.0073 | 0.0371 |
@@ -30,19 +31,19 @@ Score: `cv_nll_per_trial` (lower is better). Fits are pooled per study; CV holds
 
 ## Wins
 
-- bayes_noise: 0 of 21 studies
-- bayes_prob_noise: 0 of 21 studies
-- bayes_sampler: 0 of 21 studies
-- bayesian_sampler: 1 of 21 studies
-- compression_logodds_noise: 0 of 21 studies
-- linear_compression: 1 of 21 studies
-- llo_bias: 0 of 21 studies
-- llo_prob_noise: 1 of 21 studies
-- llo_repeat_prior: 1 of 21 studies
-- llo_sampler: 2 of 21 studies
-- llo_strategy_mix: 13 of 21 studies
-- memory_index_sampler: 1 of 21 studies
-- weak_strong_evidence: 1 of 21 studies
+- bayes_noise: 0 of 22 studies
+- bayes_prob_noise: 0 of 22 studies
+- bayes_sampler: 0 of 22 studies
+- bayesian_sampler: 1 of 22 studies
+- compression_logodds_noise: 0 of 22 studies
+- linear_compression: 1 of 22 studies
+- llo_bias: 0 of 22 studies
+- llo_prob_noise: 1 of 22 studies
+- llo_repeat_prior: 1 of 22 studies
+- llo_sampler: 2 of 22 studies
+- llo_strategy_mix: 14 of 22 studies
+- memory_index_sampler: 1 of 22 studies
+- weak_strong_evidence: 1 of 22 studies
 
 ## Best theory per `noise` (minimum over `mean_rule`), difference per trial
 
@@ -63,6 +64,7 @@ Score: `cv_nll_per_trial` (lower is better). Fits are pooled per study; CV holds
 | howe2022/exp3 | probability_gaussian | 0.0158 | **0** | 0.0000 |
 | mobius2022/main | logodds_gaussian | **0** | 0.1976 | 0.1775 |
 | mobius2022/robot | logodds_gaussian | **0** | 0.3366 | 0.2826 |
+| powell2022/main | logodds_gaussian | **0** | 0.4507 | 0.2421 |
 | tappin2020/S1 | sampling | 0.0116 | 0.0547 | **0** |
 | tappin2020/S2 | logodds_gaussian | **0** | 0.0522 | 0.0141 |
 | tappin2020/control | logodds_gaussian | **0** | 0.0549 | 0.0073 |
@@ -70,8 +72,8 @@ Score: `cv_nll_per_trial` (lower is better). Fits are pooled per study; CV holds
 | xie_hayes2022/expt2 | sampling | 0.1754 | 0.4798 | **0** |
 | xie_hayes2022/expt3 | sampling | 0.0411 | 0.0046 | **0** |
 
-Wins: logodds_gaussian 15, probability_gaussian 2, sampling 4
-Total difference per trial summed over studies: logodds_gaussian 0.295, probability_gaussian 3.232, sampling 2.168
+Wins: logodds_gaussian 16, probability_gaussian 2, sampling 4
+Total difference per trial summed over studies: logodds_gaussian 0.295, probability_gaussian 3.682, sampling 2.410
 
 ## Best theory per `mean_rule` (minimum over `noise`), difference per trial
 
@@ -92,6 +94,7 @@ Total difference per trial summed over studies: logodds_gaussian 0.295, probabil
 | howe2022/exp3 | compression | 0.0552 | **0** | 0.0003 | 0.0000 | 0.0169 | 0.0158 |
 | mobius2022/main | strategy_mixture | 0.9387 | 0.7338 | 0.1994 | 0.1775 | **0** | 0.1932 |
 | mobius2022/robot | strategy_mixture | 0.6000 | 0.5817 | 0.3120 | 0.2610 | **0** | 0.2610 |
+| powell2022/main | strategy_mixture | 0.3291 | 0.2916 | 0.2421 | 0.1453 | **0** | 0.1352 |
 | tappin2020/S1 | logodds_weighting | 0.0216 | 0.0155 | 0.0168 | **0** | 0.0116 | 0.0245 |
 | tappin2020/S2 | strategy_mixture | 0.2612 | 0.2108 | 0.0520 | 0.0141 | **0** | 0.0241 |
 | tappin2020/control | strategy_mixture | 0.0249 | 0.0227 | 0.0073 | 0.0170 | **0** | 0.0371 |
@@ -99,8 +102,8 @@ Total difference per trial summed over studies: logodds_gaussian 0.295, probabil
 | xie_hayes2022/expt2 | compression | 0.4778 | **0** | 0.3449 | 0.2998 | 0.2899 | 0.2373 |
 | xie_hayes2022/expt3 | logodds_weighting | 0.0373 | 0.0298 | 0.0216 | **0** | 0.0417 | 0.0411 |
 
-Wins: bayes 0, compression 2, likelihood_estimation 1, logodds_weighting 3, strategy_mixture 14, weak_strong_weighting 1
-Total difference per trial summed over studies: bayes 6.260, compression 3.803, likelihood_estimation 3.114, logodds_weighting 2.140, strategy_mixture 0.470, weak_strong_weighting 2.289
+Wins: bayes 0, compression 2, likelihood_estimation 1, logodds_weighting 3, strategy_mixture 15, weak_strong_weighting 1
+Total difference per trial summed over studies: bayes 6.589, compression 4.095, likelihood_estimation 3.356, logodds_weighting 2.285, strategy_mixture 0.470, weak_strong_weighting 2.424
 
 ## Parameter estimates
 
@@ -123,6 +126,7 @@ Total difference per trial summed over studies: bayes 6.260, compression 3.803, 
 | howe2022/exp3 | 0.563 | 0.0447 | 0.0405 | 0 |
 | mobius2022/main | 0.967 | 0.0519 | 0.201 | 0.616 |
 | mobius2022/robot | 0.918 | 0.23 | 0 | 0.639 |
+| powell2022/main | 0.705 | 0.0881 | 0.0975 | 0.551 |
 | tappin2020/S1 | 1.11 | 0.42 | 0.164 | 0.005 |
 | tappin2020/S2 | 1.12 | 0.481 | 0.115 | 0.0446 |
 | tappin2020/control | 0.521 | 0.239 | 0.142 | 0.0605 |
@@ -149,6 +153,7 @@ Total difference per trial summed over studies: bayes 6.260, compression 3.803, 
 | howe2022/exp3 | 0.127 | 0.0407 | 0.041 | 0 |
 | mobius2022/main | 0.181 | 0.0265 | 0.183 | 0.62 |
 | mobius2022/robot | 0.167 | 0.276 | 0 | 0.634 |
+| powell2022/main | 0.0527 | 0.22 | 0.132 | 0.547 |
 | tappin2020/S1 | 0.146 | 0.448 | 0.119 | 0.007 |
 | tappin2020/S2 | 0.152 | 0.446 | 0.102 | 0.0423 |
 | tappin2020/control | 0.0778 | 0.241 | 0.134 | 0.0585 |
@@ -175,6 +180,7 @@ Total difference per trial summed over studies: bayes 6.260, compression 3.803, 
 | howe2022/exp3 | 135 | 0.12 | 0.0406 | 0.041 | 0 |
 | mobius2022/main | 14 | 0.14 | 0.0293 | 0.184 | 0.62 |
 | mobius2022/robot | 26.8 | 0.132 | 0.292 | 0 | 0.633 |
+| powell2022/main | 34 | 0.011 | 0.162 | 0.106 | 0.566 |
 | tappin2020/S1 | 8.43 | 0.0357 | 0.424 | 0.124 | 0.0081 |
 | tappin2020/S2 | 10 | 0.0279 | 0.527 | 0.0692 | 0.0826 |
 | tappin2020/control | 27.9 | 0.0148 | 0.234 | 0.136 | 0.0636 |
@@ -201,6 +207,7 @@ Total difference per trial summed over studies: bayes 6.260, compression 3.803, 
 | howe2022/exp3 | 165 | 0.153 | 0.118 | 0.0331 | 0.041 | 0 |
 | mobius2022/main | 8 | 0.16 | 0.104 | 0.0113 | 0.188 | 0.62 |
 | mobius2022/robot | 7.79 | 0.153 | 0.123 | 0.119 | 0 | 0.634 |
+| powell2022/main | 41.6 | 0.0093 | 0.0053 | 0.186 | 0.111 | 0.595 |
 | tappin2020/S1 | 10.3 | 0.0074 | 0.0249 | 0.448 | 0.0939 | 0.0534 |
 | tappin2020/S2 | 6 | 0.101 | 0.104 | 0.274 | 0.106 | 0.042 |
 | tappin2020/control | 24.5 | 0.0071 | 0.0159 | 0.218 | 0.141 | 0.065 |
@@ -227,6 +234,7 @@ Total difference per trial summed over studies: bayes 6.260, compression 3.803, 
 | howe2022/exp3 | 0.732 | 0.532 | 0.0471 | 0.0408 | 0 |
 | mobius2022/main | 0.807 | 0.809 | 0.0131 | 0.222 | 0.61 |
 | mobius2022/robot | 0.893 | 0.914 | 0.129 | 0 | 0.641 |
+| powell2022/main | 0.995 | 0.667 | 0.0857 | 0.0993 | 0.561 |
 | tappin2020/S1 | 0.995 | 1.13 | 0.391 | 0.167 | 0.0074 |
 | tappin2020/S2 | 0.931 | 1.16 | 0.268 | 0.143 | 0.0481 |
 | tappin2020/control | 0.995 | 0.527 | 0.225 | 0.144 | 0.062 |
@@ -253,6 +261,7 @@ Total difference per trial summed over studies: bayes 6.260, compression 3.803, 
 | howe2022/exp3 | 0.694 | 0.121 | 0.0332 | 0.041 | 0 |
 | mobius2022/main | 0.64 | 0.143 | 0.0126 | 0.186 | 0.62 |
 | mobius2022/robot | 0.657 | 0.157 | 0.119 | 0 | 0.634 |
+| powell2022/main | 1 | 0.0527 | 0.22 | 0.132 | 0.547 |
 | tappin2020/S1 | 0.987 | 0.147 | 0.444 | 0.119 | 0.007 |
 | tappin2020/S2 | 0.743 | 0.162 | 0.279 | 0.103 | 0.0423 |
 | tappin2020/control | 0.983 | 0.0784 | 0.236 | 0.134 | 0.0585 |
@@ -279,6 +288,7 @@ Total difference per trial summed over studies: bayes 6.260, compression 3.803, 
 | howe2022/exp3 | 0.904 | 0.721 | 0.532 | 0.0471 | 0.0408 | 0 |
 | mobius2022/main | 0.974 | 0.174 | 0.265 | 0.147 | 0.194 | 0.619 |
 | mobius2022/robot | 1.02 | 0.314 | 0.533 | 0.169 | 0 | 0.639 |
+| powell2022/main | 1.01 | 0.645 | 0.607 | 0.0548 | 0.0948 | 0.552 |
 | tappin2020/S1 | 1 | 0.56 | 0.899 | 0.454 | 0.163 | 0.0027 |
 | tappin2020/S2 | 0.945 | 0.16 | 0.723 | 0.286 | 0.124 | 0.0391 |
 | tappin2020/control | 0.944 | 0.51 | 0.522 | 0.229 | 0.142 | 0.0606 |
@@ -305,6 +315,7 @@ Total difference per trial summed over studies: bayes 6.260, compression 3.803, 
 | howe2022/exp3 | 2.11 | 0.683 | 0.121 | 0.0332 | 0.041 | 0 |
 | mobius2022/main | 0.965 | 0.167 | 0.0514 | 0.136 | 0.19 | 0.62 |
 | mobius2022/robot | 0.943 | 0.267 | 0.0869 | 0.208 | 0 | 0.635 |
+| powell2022/main | 0.994 | 0.668 | 0.0601 | 0.131 | 0.124 | 0.549 |
 | tappin2020/S1 | 1.06 | 0.397 | 0.105 | 0.493 | 0.128 | 0.0069 |
 | tappin2020/S2 | 0.909 | 0.14 | 0.105 | 0.304 | 0.105 | 0.0422 |
 | tappin2020/control | 0.941 | 1.76 | 0.0792 | 0.233 | 0.134 | 0.0585 |
@@ -331,6 +342,7 @@ Total difference per trial summed over studies: bayes 6.260, compression 3.803, 
 | howe2022/exp3 | 1.31 | 0.738 | 0.535 | 0.0201 | 0.0467 | 0.0221 | 0 |
 | mobius2022/main | 0.939 | 0.33 | 0.376 | 0.349 | 0.0868 | 0.144 | 0.521 |
 | mobius2022/robot | 1.04 | 0.475 | 0.56 | 0.295 | 0.178 | 0.0137 | 0.544 |
+| powell2022/main | 0.993 | 0.744 | 0.536 | 0.202 | 0.0537 | 0.08 | 0.49 |
 | tappin2020/S1 | 0.994 | 0.679 | 1.01 | 0.0627 | 0.434 | 0.155 | 0.0021 |
 | tappin2020/S2 | 0.934 | 0.182 | 0.78 | 0.0666 | 0.271 | 0.111 | 0.0354 |
 | tappin2020/control | 0.931 | 1.33 | 0.592 | 0.108 | 0.209 | 0.121 | 0.0492 |
@@ -357,6 +369,7 @@ Total difference per trial summed over studies: bayes 6.260, compression 3.803, 
 | howe2022/exp3 | 2.97 | 0.683 | 187 | 0.116 | 0.0331 | 0.041 | 0 |
 | mobius2022/main | 0.961 | 0.176 | 69 | 0.0053 | 0.128 | 0.189 | 0.621 |
 | mobius2022/robot | 0.962 | 0.28 | 29.7 | 0.0111 | 0.206 | 0.0001 | 0.637 |
+| powell2022/main | 0.99 | 0.668 | 34.3 | 0.0111 | 0.094 | 0.0996 | 0.568 |
 | tappin2020/S1 | 0.954 | 0.589 | 8.47 | 0.0351 | 0.402 | 0.125 | 0.0084 |
 | tappin2020/S2 | 0.837 | 0.168 | 10.2 | 0.028 | 0.218 | 0.0537 | 0.097 |
 | tappin2020/control | 0.922 | 2.42 | 27.8 | 0.0146 | 0.223 | 0.137 | 0.0639 |
@@ -383,6 +396,7 @@ Total difference per trial summed over studies: bayes 6.260, compression 3.803, 
 | howe2022/exp3 | 2.21 | 0.738 | 0.535 | 0.0078 | 0 | 0.0122 | 0.0467 | 0.0221 | 0 |
 | mobius2022/main | 0.952 | 0.315 | 0.358 | 0.344 | 0.0138 | 0.0182 | 0.0812 | 0.141 | 0.505 |
 | mobius2022/robot | 1.06 | 0.446 | 0.573 | 0.266 | 0.0714 | 0.0471 | 0.125 | 0.0207 | 0.48 |
+| powell2022/main | 0.994 | 0.744 | 0.536 | 0.201 | 0 | 0.007 | 0.0504 | 0.0745 | 0.489 |
 | tappin2020/S1 | 0.994 | 0.68 | 1.01 | 0.0622 | 0.0001 | 0.0025 | 0.433 | 0.154 | 0.002 |
 | tappin2020/S2 | 0.939 | 0.177 | 0.78 | 0.0625 | 0.008 | 0.0162 | 0.262 | 0.102 | 0.0338 |
 | tappin2020/control | 0.932 | 2.75 | 0.59 | 0.106 | 0.0034 | 0.0028 | 0.207 | 0.117 | 0.0491 |
@@ -409,6 +423,7 @@ Total difference per trial summed over studies: bayes 6.260, compression 3.803, 
 | howe2022/exp3 | 25.1 | 2.89 | 0.1 | 0.0317 | 0.041 | 0.0001 |
 | mobius2022/main | 4.56 | 5 | 0.0418 | 0.135 | 0.191 | 0.62 |
 | mobius2022/robot | 4.5 | 1.53 | 0.0194 | 0.223 | 0 | 0.636 |
+| powell2022/main | 16.4 | 1.09 | 0.005 | 0.132 | 0.122 | 0.539 |
 | tappin2020/S1 | 8 | 0.1 | 0.0463 | 0.389 | 0.128 | 0.0058 |
 | tappin2020/S2 | 2.26 | 2.48 | 0.0921 | 0.32 | 0.106 | 0.0421 |
 | tappin2020/control | 14.2 | 0.211 | 0.0105 | 0.183 | 0.13 | 0.0597 |
@@ -435,6 +450,7 @@ Total difference per trial summed over studies: bayes 6.260, compression 3.803, 
 | howe2022/exp3 | 1.51 | 0.711 | 0.972 | 0.532 | 0.0471 | 0.0408 | 0 |
 | mobius2022/main | 0.974 | 0.17 | 1.28 | 0.265 | 0.147 | 0.194 | 0.619 |
 | mobius2022/robot | 1.02 | 0.307 | 1.25 | 0.533 | 0.169 | 0 | 0.639 |
+| powell2022/main | 1.01 | 0.54 | 1.27 | 0.574 | 0.0645 | 0.096 | 0.551 |
 | tappin2020/S1 | 1 | 0.672 | 1.5 | 0.899 | 0.454 | 0.163 | 0.0027 |
 | tappin2020/S2 | 0.951 | 0.198 | 0.561 | 0.723 | 0.286 | 0.124 | 0.0392 |
 | tappin2020/control | 0.944 | 2.42 | 0.318 | 0.522 | 0.229 | 0.142 | 0.0606 |

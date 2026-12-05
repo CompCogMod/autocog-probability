@@ -567,6 +567,26 @@ def test_item_discrimination_partial_rank_correlation_and_leave_one_out():
     assert it.loc[2.0, "discrimination"].max() > it.loc[0.4, "discrimination"].max()
 
 
+def test_item_discrimination_keys_person_specific_evidence_by_event():
+    import main_probability_item_discrimination as mid
+    rng = np.random.default_rng(3)
+    rows = []
+    for s in range(60):
+        beta = rng.uniform(0.2, 1.4)
+        for e in range(4):
+            llr = rng.normal(0, 1.5)  # evidence built from each person's own report: no two people share it
+            y = beta * llr + 0.3 * rng.normal()
+            for ds in ("powell2022", "other"):
+                rows.append({"dataset": ds, "subject_id": f"{ds}{s}", "prior": 0.5, "log_lr": llr,
+                             "response": 1 / (1 + np.exp(-y)), "bayes": 1 / (1 + np.exp(-llr)),
+                             "item_id": f"event{e}", "round": 0})
+    d = pd.DataFrame(rows)
+    powell = mid.empirical_items(d[d["dataset"] == "powell2022"], use_alpha=False, min_people=30)
+    other = mid.empirical_items(d[d["dataset"] == "other"], use_alpha=False, min_people=30)
+    assert sorted(powell["item"]) == [f"event{e}|r0" for e in range(4)]
+    assert other.empty  # elsewhere an item is also its log LR, which these people never share
+
+
 def test_beta_test_greedy_maximin_and_calibration():
     import main_probability_beta_test as bt
     # Two studies, two items: item 0 informs study A only, item 1 study B only (β information only)
