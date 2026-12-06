@@ -879,6 +879,48 @@ The planned study measures each person's conservatism twice: once with abstract 
 - Death, cancer and assault content belongs on the consent form.
 - Not yet decided: whether to run the block at all.
 
+### 2026-12-05 — The personal-risk block scored with the strategy-mixture model
+
+**Decision (George).** Score the block's β with the strategy-mixture model, with the base rate as a latent belief, as the review's first option proposed. This closes the review's scoring question. Model in `scripts/personal_risk_mixture.py` (tests in `tests/test_personal_risk_mixture.py`), used by `scripts/design_personal_risk_block.py`; population fits in `results/probability_updating/pilot_items/personal_risk_block_fits.csv`.
+
+**The model.** It is `llo_strategy_mix` with two changes for Powell's task.
+- *Latent base rate.* The average-person answer is a noisy reading of the believed base rate. Its noise is σ, the same as the other answers, following evid-reasoning's decision of 2026-12-02. Across people the belief is normal per event, with the event's mean and variance minus σ²; that distribution is my choice, and evid-reasoning has not settled it. Given the answer, the belief is shrunk toward the event mean. The integrated answer then has mean α·logit(answer 1) + β·(logit(rate) − shrunk belief) and variance σ² + β²·(posterior variance of the belief).
+- *Evidence-only shortcut = adopt the stated rate.* expit(LLR) means nothing here. 13% of answers equal the rate when answer 1 did not.
+- Answer 1 is taken at face value, like the urn items' stated prior.
+- Check: with neither change (the `urn` variant), the per-trial likelihood matches `llo_strategy_mix` to 1e-14 and reproduces its fit in `comparison/fits.csv` (negative log-likelihood 8931.7).
+
+**Population fits** (3,720 answers, 9 parameters each).
+- Adding the adopt-the-rate shortcut lowers AIC by 1,114. Its share is 0.16, against 0 for the expit(LLR) shortcut.
+- Making the base rate latent lowers AIC by 15 more and raises β from 0.69 to 0.74. σ falls from 0.55 to 0.45.
+- Between people (empirical Bayes on a grid): β mean 0.70, SD 0.21; α SD 0.03.
+
+**Per-person scores.** Posterior mean of β, with the other parameters at the population values and the between-person spread as the prior. This is how the 30 items are scored, except that the spread is estimated by marginal likelihood rather than Paule–Mandel.
+
+**Reliability** (mean split-half over random event splits).
+
+| events | mixture | least squares (earlier) |
+|---|---|---|
+| block of 10 | 0.47 | 0.65 |
+| all 20 | 0.59 | 0.70 |
+| 8 events | 0.41 | 0.62 |
+| anchors only | 0.19 | 0.43 |
+| 10 best-discriminating (chosen on these data) | 0.52 | 0.67 |
+| random sets of 10 (median) | 0.44 | 0.56 |
+
+Treating the base rate as answered rather than latent gives almost the same reliabilities.
+
+**Why the mixture score is less reliable.** Least squares scores a kept first answer as β = 0, and keeping the first answer is a stable trait.
+- β correlates −0.65 with the rate of keeping the first answer under least squares, and −0.43 under the mixture (rank correlations).
+- Least squares on only the answers that differ from answer 1 gives 0.43 for the block, close to the mixture's 0.47.
+- So the earlier 0.65 was partly the repeat trait.
+
+**Consequences.**
+- People needed for 80% power at a true correlation of 0.5 with the 30 items: 73 (median study) and 107 (worst), up from 52 and 76. At a true 0.3: 206.
+- More events now help more. All 20 Powell events give 0.59, at about 18 s each for the median person.
+- The 30 items' calibrated reliabilities are anchored to Huber split-halves, which may carry the same repeat-trait inflation. If so, they are optimistic too.
+
+**Not done.** Per-person shortcut rates, for either measure.
+
 ## Open items / next steps
 
 1. **Next design rounds.** The calibration is fixed (2026-11-26). Options:
