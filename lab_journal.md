@@ -894,7 +894,7 @@ The planned study measures each person's conservatism twice: once with abstract 
 - Making the base rate latent lowers AIC by 15 more and raises β from 0.69 to 0.74. σ falls from 0.55 to 0.45.
 - Between people (empirical Bayes on a grid): β mean 0.70, SD 0.21; α SD 0.03.
 
-**Per-person scores.** Posterior mean of β, with the other parameters at the population values and the between-person spread as the prior. This is how the 30 items are scored, except that the spread is estimated by marginal likelihood rather than Paule–Mandel.
+**Per-person scores (first version).** Posterior mean of β, with the other parameters, including the shortcut shares, at the population values and the between-person spread as the prior. This is how `main_probability_beta_test.py` scores the 30 items. It is not the planned scoring, which estimates each person's shortcut shares too; see the design review below.
 
 **Reliability** (mean split-half over random event splits).
 
@@ -915,11 +915,27 @@ Treating the base rate as answered rather than latent gives almost the same reli
 - So the earlier 0.65 was partly the repeat trait.
 
 **Consequences.**
-- People needed for 80% power at a true correlation of 0.5 with the 30 items: 73 (median study) and 107 (worst), up from 52 and 76. At a true 0.3: 206.
+- People needed for 80% power at a true correlation of 0.5 with the 30 items: 73 (median study) and 107 (worst), up from 52 and 76. At a true 0.3: 206. (Superseded below.)
 - More events now help more. All 20 Powell events give 0.59, at about 18 s each for the median person.
 - The 30 items' calibrated reliabilities are anchored to Huber split-halves, which may carry the same repeat-trait inflation. If so, they are optimistic too.
 
-**Not done.** Per-person shortcut rates, for either measure.
+**Design review (6 Dec, evid-reasoning PR #29; Opus 5.5 because Fable credits were unavailable).** One finding. The block held the shortcut shares at population values "as for the 30 items", but the planned 30-item scoring estimates each person's shares (`main_probability_test_length.py`, "shortcuts estimated", since 1d8e859d), and the 0.90 and 0.62 in the power table come from that analysis. So the two β's were still not scored alike, and the block's β kept part of the repeat trait.
+- **Fixed, as decided on 5 Dec:** the block is now scored the planned way. Each person's α, β and three shares are estimated together (MAP, `person_map`), with σ, lapses and rounding at the population values.
+  - Priors: for α and β, the empirical-Bayes means and spreads. For each share, the population value with SD √(ICC × rate × (1 − rate)), computed as in `shortcut_flags` with the stated rate as the evidence-only answer. The SDs are 0.23 for repeat, 0.17 for adopt the rate and 0.03 for 50%.
+- **Results with shares estimated** (the earlier score with shares fixed in brackets):
+
+  | events | shares estimated | shares fixed |
+  |---|---|---|
+  | block of 10 | 0.45 | 0.47 |
+  | 8 events | 0.40 | 0.40 |
+  | anchors | 0.25 | 0.21 |
+  | all 20 | 0.51 | 0.59 |
+  | best-10 | 0.46 | 0.51 |
+  | random 10, median of 40 sets | 0.40 | 0.44 |
+
+  - β's rank correlation with the rate of keeping the first answer falls to −0.26 (−0.43 with shares fixed, −0.65 for least squares).
+  - People needed at a true 0.5: 76 (median study) and 111 (worst); at a true 0.3: 214.
+- Also noticed by the reviewer: the 15% in the module docstring and the 13% in the draft use different denominators; both are right.
 
 ## Open items / next steps
 

@@ -15,8 +15,9 @@ people mostly keep their first answer on them, and they tell people apart worst.
 
 Scoring. Each person's β is scored with the strategy-mixture model, as the 30 items are, with
 the base rate a latent belief (scripts/personal_risk_mixture.py): the model is fitted to all of
-Powell's data, then each person's β is their posterior mean with the other parameters held at
-the population values and the between-person spread of (α, β) as the prior. Least squares
+Powell's data, then each person's α, β and three shortcut shares are estimated together (MAP),
+with the other parameters held at the population values and normal priors from the between-person
+spreads, as the planned scoring of the 30 items does. Least squares
 (α fixed at 1, the paper's own form) is kept alongside for comparison.
 
 Reliability is the mean Spearman-Brown split-half over random half-splits of the block's
@@ -32,6 +33,7 @@ from __future__ import annotations
 
 import math
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -155,7 +157,16 @@ def scoring_models(tr: "pm.Trials") -> tuple[pd.DataFrame, dict, dict]:
     return pd.DataFrame(rows), fits, grids
 
 
-def reliability_table(ev: pd.DataFrame, t: pd.DataFrame, tr: "pm.Trials", grids: dict
+def person_prior(tr: "pm.Trials", t: pd.DataFrame, fits: dict, grids: dict) -> dict:
+    """Centres and spreads for each person's (α, β, three shares): α and β from the latent model's empirical Bayes,
+    the shares at the population values with spreads from their ICCs (as the planned 30-item scoring)."""
+    h = grids["latent"][1]
+    sd = pm.share_spreads(tr, t)
+    return {"alpha": (h[0], float(np.exp(h[1]))), "beta": (h[2], float(np.exp(h[3]))),
+            **{k: (fits["latent"][k], sd[k]) for k in pm.SHARES}}
+
+
+def reliability_table(ev: pd.DataFrame, t: pd.DataFrame, tr: "pm.Trials", fits: dict, grids: dict, prior: dict, pool
                       ) -> tuple[pd.DataFrame, tuple[float, float, float]]:
     rng = np.random.default_rng(0)
     sets = [("all 20 Powell events", list(EVENTS)), ("the 6 anchors", ANCHORS),
@@ -166,23 +177,25 @@ def reliability_table(ev: pd.DataFrame, t: pd.DataFrame, tr: "pm.Trials", grids:
     for name, evs in sets:
         d = t[t.event.isin(evs)]
         rows.append({"events": name, "k": len(evs),
-                     "split_half_mixture": pm.split_half(*grids["latent"], evs, 200, rng),
-                     "split_half_mixture_face": pm.split_half(*grids["face"], evs, 200, rng),
+                     "split_half_mixture": pm.split_half_shares(tr, fits["latent"], "latent", prior, evs, 160, rng, pool),
+                     "split_half_pop_shares": pm.split_half(*grids["latent"], evs, 200, rng),
+                     "split_half_pop_shares_face": pm.split_half(*grids["face"], evs, 200, rng),
                      "split_half_lsq": split_half(t, evs, False, 300, rng),
                      "repeat_rate": float((np.abs(d.response - d.prior) < 1e-9).mean())})
-    g, h = grids["latent"]
-    rand = [pm.split_half(g, h, list(rng.choice(list(EVENTS), 10, replace=False)), 20, rng) for _ in range(100)]
+        print(rows[-1], flush=True)
+    rand = [pm.split_half_shares(tr, fits["latent"], "latent", prior, list(rng.choice(list(EVENTS), 10, replace=False)),
+                                 8, rng, pool) for _ in range(40)]
     return pd.DataFrame(rows), (float(np.median(rand)), *np.percentile(rand, [10, 90]))
 
 
-def repeat_correlations(t: pd.DataFrame, tr: "pm.Trials", grids: dict) -> dict[str, float]:
+def repeat_correlations(t: pd.DataFrame, tr: "pm.Trials", fits: dict, grids: dict, prior: dict) -> dict[str, float]:
     """Correlation of each person's β (all 20 events) with their rate of keeping the first answer."""
     rep = t.assign(k=(np.abs(t.response - t.prior) < 1e-9)).groupby("subject_id")["k"].mean()
-    out = {}
-    for v in ("face", "latent"):
-        g, h = grids[v]
-        out[v] = float(pd.Series(pm.eap_beta(g.sums(list(EVENTS)), h), g.people).corr(rep.reindex(g.people),
-                                                                                       method="spearman"))
+    b = pm.scores_shares(tr, fits["latent"], "latent", prior, list(EVENTS))
+    out = {"shares": float(b.corr(rep.reindex(b.index), method="spearman"))}
+    g, h = grids["latent"]
+    out["pop_shares"] = float(pd.Series(pm.eap_beta(g.sums(list(EVENTS)), h), g.people).corr(rep.reindex(g.people),
+                                                                                             method="spearman"))
     g = t.assign(xy=t.x1 * (t.y - t.x0), xx=t.x1 ** 2).groupby("subject_id")[["xy", "xx"]].sum()
     out["lsq"] = float((g.xy / g.xx).corr(rep.reindex(g.index), method="spearman"))
     # Least squares without the trials where the first answer was kept: what is left once that trait is removed.
@@ -241,8 +254,11 @@ def write_markdown(ev: pd.DataFrame, rel: pd.DataFrame, rand, secs, fits: pd.Dat
          "about 13% of Powell's answers equal the rate when the first answer did not.", "",
          "The other parts are as for the 30 items: on each event a person repeats their first answer, adopts the rate, says "
          "50%, or integrates (log-odds of answer 4 = α · log-odds of answer 1 + β · evidence, with Gaussian noise), with lapses "
-         "and the shared rounding stage. The model is fitted to all of Powell's data; each person's β is then their posterior "
-         "mean with the other parameters at the population values and the between-person spread of α and β as the prior. "
+         "and the shared rounding stage. The model is fitted to all of Powell's data. Then, as in the planned scoring of the 30 "
+         "items, each person's α, β and three shortcut shares are estimated together (posterior mode), with σ, lapses and "
+         "rounding at the population values. The priors are normal: for α and β, the between-person means and spreads from "
+         "an empirical-Bayes fit; for each share, the population value with spread √(ICC × rate × (1 − rate)) from how "
+         "consistently people use that shortcut. "
          "Answer 1 is taken at face value, as the stated prior of the urn items is.", "",
          "Population fits to Powell's 3,720 answers (9 parameters each; lower AIC is better):", "",
          "| model | AIC | β | σ | repeat | adopt rate / evidence only | 50% | lapse |", "|---|---|---|---|---|---|---|---|"]
@@ -252,7 +268,8 @@ def write_markdown(ev: pd.DataFrame, rel: pd.DataFrame, rand, secs, fits: pd.Dat
     L += ["", f"The adopt-the-rate shortcut is the big improvement (AIC {urn.aic - face.aic:,.0f} lower). Treating the base rate "
           f"as latent improves the fit a little more (AIC {face.aic - lat.aic:.0f} lower) and raises β from {face.beta:.2f} to "
           f"{lat.beta:.2f}. Between people, β has mean {lat.mu_beta:.2f} and SD {lat.tau_beta:.2f}; α has SD {lat.tau_alpha:.2f}, "
-          "so it is nearly the same for everyone.", "",
+          f"so it is nearly the same for everyone. Between-person SDs of the shares: repeat {lat.sd_rho_prior:.2f}, adopt the rate "
+          f"{lat.sd_rho_evidence:.2f}, 50% {lat.sd_rho_half:.2f}.", "",
           "## Events", "",
           "Discrimination is each event's item-rest correlation in Powell's data. *Kept first answer* is the share of people "
           "whose answer 4 equals their answer 1. |LLR| is the mean size of the evidence, with the average-person answer taken as given.", "",
@@ -264,27 +281,32 @@ def write_markdown(ev: pd.DataFrame, rel: pd.DataFrame, rand, secs, fits: pd.Dat
     L += ["", "Discrimination rests on about 180 people per event (standard error about 0.07). Differences between "
           "single events are therefore rough, and the block is chosen on the rules and the anchors as much as on these numbers.", "",
           "## Reliability of β from the block", "",
-          "From Powell's data: the mean Spearman-Brown split-half over random half-splits of the listed events. *Mixture* is the "
-          "block's score; *mixture, answer as belief* takes the average-person answer at face value; *least squares* fits each "
-          "person's β with α fixed at 1 and no shortcuts. *Kept first answer* is the share of trials where answer 4 equals answer 1.", "",
-          "| events | k | mixture | mixture, answer as belief | least squares | kept first answer |", "|---|---|---|---|---|---|"]
+          "From Powell's data: the mean Spearman-Brown split-half over random half-splits of the listed events (160 splits for the "
+          "block's score, 200–300 for the others). *Mixture* is the block's score, with each person's shortcut shares estimated. "
+          "*Shares fixed* holds them at the population values (an earlier draft's score); *answer as belief* also takes the "
+          "average-person answer at face value. *Least squares* fits each person's β with α fixed at 1 and no shortcuts. "
+          "*Kept first answer* is the share of trials where answer 4 equals answer 1.", "",
+          "| events | k | mixture | shares fixed | shares fixed, answer as belief | least squares | kept first answer |",
+          "|---|---|---|---|---|---|---|"]
     for r in rel.itertuples():
-        L.append(f"| {r.events} | {r.k} | {f2(r.split_half_mixture)} | {f2(r.split_half_mixture_face)} | {f2(r.split_half_lsq)} | "
+        L.append(f"| {r.events} | {r.k} | {f2(r.split_half_mixture)} | {f2(r.split_half_pop_shares)} | {f2(r.split_half_pop_shares_face)} | "
+                 f"{f2(r.split_half_lsq)} | "
                  f"{100 * r.repeat_rate:.0f}% |")
-    L += ["", f"Random sets of 10 of the 20 events (mixture score): median {rand[0]:.2f} (10th–90th percentile "
+    L += ["", f"Random sets of 10 of the 20 events (mixture score, 40 sets): median {rand[0]:.2f} (10th–90th percentile "
           f"{rand[1]:.2f}–{rand[2]:.2f}). The ten events that discriminate best were chosen on these same data, so their "
           "figure is optimistic.", "",
           f"**The mixture score is less reliable than least squares ({blk:.2f} against {blk_lsq:.2f} for the block), and that "
           "is expected.** Least squares counts keeping the first answer as β = 0, and how often a person keeps their first "
           "answer is itself a stable trait, so it lends least squares reliability that is not about weighing evidence. Across "
-          f"people, β correlates {neg(reps['lsq'])} with the rate of keeping the first answer under least squares and "
-          f"{neg(reps['latent'])} under the mixture (rank correlations, all 20 events). Some of that link remains because, as for the "
-          "30 items, the shortcut shares are held at the population values rather than estimated per person. Least squares "
+          f"people, β correlates {neg(reps['lsq'])} with the rate of keeping the first answer under least squares, "
+          f"{neg(reps['pop_shares'])} with shares fixed and {neg(reps['shares'])} with each person's shares estimated (rank "
+          "correlations, all 20 events). Estimating the shares per person takes out more of the repeat trait and costs a "
+          "little reliability (table). Least squares "
           f"fitted only to the answers that differ from the first answer gives {reps['lsq_nonrepeat_block']:.2f} for the block, "
           "close to the mixture score: once keeping the first answer is set aside, this is about how reliably ten events "
           "measure the weight on evidence.", "",
-          "Treating the base rate as latent barely changes the reliability (table); it matters for the level of β more than for "
-          "the order of people.", "",
+          "Treating the base rate as latent barely changes the reliability (shares fixed, with and without); it matters for "
+          "the level of β more than for the order of people.", "",
           "## Time", "",
           f"From the survey's total duration, minus about {OVERHEAD_MIN:g} minutes for consent, the optimism scale and "
           f"demographics (an assumption): about {secs[0]:.0f} s per event for the median person, {secs[1]:.0f} s at the 75th "
@@ -326,9 +348,7 @@ def write_markdown(ev: pd.DataFrame, rel: pd.DataFrame, rand, secs, fits: pd.Dat
           f"- **Length.** Under the mixture score, eight events (anchors plus assault and car break-in) give {eight:.2f} against "
           f"{blk:.2f} for ten, and all 20 Powell events give {all20:.2f}. More events would help more than they did under least "
           f"squares, at about {secs[0]:.0f} seconds each for the median person; new events from the follow-up study's bank "
-          "that meet its rules are the natural source. Six (anchors only) are not enough to score a person.",
-          "- **Per-person shortcut rates.** The block could also estimate each person's rate of keeping the first answer and of "
-          "adopting the rate, as traits of their own. The 30 items do not do this yet, so the block does not either."]
+          "that meet its rules are the natural source. Six (anchors only) are not enough to score a person."]
     path.write_text("\n".join(L) + "\n")
 
 
@@ -338,10 +358,14 @@ def main() -> None:
     ev.round(4).to_csv(OUT / "personal_risk_block.csv", index=False)
     t = powell_trials()
     tr = pm.Trials(t)
-    fits, _, grids = scoring_models(tr)
+    fits, pop, grids = scoring_models(tr)
+    prior = person_prior(tr, t, pop, grids)
+    for k in pm.SHARES:
+        fits.loc[fits["model"] == "latent", f"sd_{k}"] = prior[k][1]
     fits.round(4).to_csv(OUT / "personal_risk_block_fits.csv", index=False)
-    rel, rand = reliability_table(ev, t, tr, grids)
-    reps = repeat_correlations(t, tr, grids)
+    with ProcessPoolExecutor(8) as pool:
+        rel, rand = reliability_table(ev, t, tr, pop, grids, prior, pool)
+    reps = repeat_correlations(t, tr, pop, grids, prior)
     secs = minutes_per_event()
     write_markdown(ev, rel, rand, secs, fits, reps, OUT / "personal_risk_block.md")
     print(fits.round(3).to_string(index=False))

@@ -3,9 +3,10 @@
 The 30 scoring items are scored with `llo_strategy_mix` (theories/probability_updating): on each
 trial a person either repeats the prior, takes the evidence alone, says 50%, or integrates
 (posterior log-odds = α · prior log-odds + β · log LR, Gaussian noise σ in log-odds), with a lapse
-rate and the shared rounding stage. Each person's (α, β) is then estimated with the study's other
-parameters held fixed and its between-person spread as the prior. This module does the same for
-the personal-risk block, with two changes that Powell's task needs:
+rate and the shared rounding stage. The planned scoring estimates each person's α, β and three
+shortcut shares together, with σ, lapses and rounding at the study's values and the between-person
+spreads as priors (main_probability_test_length.py, "shortcuts estimated"). This module does the
+same for the personal-risk block (`person_map`), with two changes that Powell's task needs:
 
 1. **The base rate is a latent belief.** The evidence is logit(true rate) − logit(b), where b is
    what the person believes the average person's chance is. Their typed answer is a noisy reading
@@ -35,6 +36,8 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 from scipy.special import logsumexp, ndtr
+
+from main_probability_reliability import icc_binary
 
 K = 101
 W = 5                                     # rounding to 5 or 10 moves a report at most 5 bins
@@ -102,12 +105,13 @@ def spike(values: np.ndarray, bins: np.ndarray) -> np.ndarray:
     return np.where(bins == lo[:, None], 1 - frac[:, None], 0.0) + np.where(bins == lo[:, None] + 1, frac[:, None], 0.0)
 
 
-def trial_lik(tr: Trials, p: dict, variant: str, idx=None, alpha=None, beta=None) -> np.ndarray:
-    """Probability of each observed answer. `alpha`/`beta` may be arrays (broadcast over trials)."""
+def trial_lik(tr: Trials, p: dict, variant: str, idx=None, alpha=None, beta=None, ev=None) -> np.ndarray:
+    """Probability of each observed answer. `alpha`/`beta` may be arrays (broadcast over trials);
+    `ev` is a precomputed `evidence(tr, p["sigma"], variant)`."""
     sl = slice(None) if idx is None else idx
     a = p["alpha"] if alpha is None else alpha
     b = p["beta"] if beta is None else beta
-    mllr, v = evidence(tr, p["sigma"], variant)
+    mllr, v = evidence(tr, p["sigma"], variant) if ev is None else ev
     mllr, v = mllr[sl], v[sl]
     bins = tr.bins[sl]
     mu = a * tr.lp[sl] + b * mllr
@@ -205,3 +209,77 @@ def split_half(g: Grid, h: np.ndarray, events, n: int, rng) -> float:
         r = 2 * np.sin(np.pi * rho / 6)
         vals.append(2 * r / (1 + r))
     return float(np.mean(vals))
+
+
+# ------------------------------------------------- per-person shortcut shares (the planned scoring)
+
+SHARES = ["rho_prior", "rho_evidence", "rho_half"]
+PERSON = ["alpha", "beta"] + SHARES
+FAR, EXACT, MIN_SD = 0.05, 0.005, 0.01
+
+
+def share_spreads(tr: Trials, t: pd.DataFrame) -> dict[str, float]:
+    """Between-person sd of each shortcut share, sqrt(ICC × rate × (1 − rate)), as the planned scoring sets it.
+
+    As in main_probability_reliability.shortcut_flags, a shortcut counts only on trials where its answer is more
+    than 5 points from the other two; the evidence-only answer here is the stated rate.
+    """
+    prior, rate, resp = tr.prior_val, tr.rate_val, t["response"].to_numpy(float)
+    far = lambda a, b: np.abs(a - b) > FAR
+    cases = {"rho_prior": (far(prior, rate) & far(prior, 0.5), prior),
+             "rho_evidence": (far(rate, prior) & far(rate, 0.5), rate),
+             "rho_half": (far(prior, 0.5) & far(rate, 0.5), np.full(len(prior), 0.5))}
+    out = {}
+    for k, (ok, val) in cases.items():
+        x = pd.Series(np.abs(resp - val) <= EXACT)[ok]
+        r = float(x.mean())
+        icc = icc_binary(x, pd.Series(tr.subject)[ok])
+        out[k] = max(float(np.sqrt(max(icc, 0.0) * r * (1 - r))), MIN_SD)
+    return out
+
+
+def person_map(tr: Trials, p: dict, variant: str, prior: dict, idx: np.ndarray, ev) -> float:
+    """β of one person: MAP of (α, β, three shares) on the trials `idx`, other parameters at population values.
+
+    `prior` maps each of PERSON to (centre, sd): normal priors, as the study spreads in main_probability_beta_test.
+    """
+    mu = np.array([prior[k][0] for k in PERSON])
+    sd = np.array([prior[k][1] for k in PERSON])
+
+    def nlp(x):
+        q = {**p, **dict(zip(PERSON, x))}
+        return -np.log(trial_lik(tr, q, variant, idx=idx, ev=ev)).sum() + 0.5 * (((x - mu) / sd) ** 2).sum()
+    res = minimize(nlp, mu, method="L-BFGS-B", bounds=[BOUNDS[k] for k in PERSON])
+    return float(res.x[1])
+
+
+def _split_job(args) -> float:
+    tr, p, variant, prior, ev, halves = args
+    est = []
+    for evs in halves:
+        rows = []
+        for person in np.unique(tr.subject):
+            idx = np.flatnonzero((tr.subject == person) & np.isin(tr.event, evs))
+            rows.append(person_map(tr, p, variant, prior, idx, ev))
+        est.append(pd.Series(rows))
+    rho = est[0].rank().corr(est[1].rank())
+    r = 2 * np.sin(np.pi * rho / 6)
+    return 2 * r / (1 + r)
+
+
+def split_half_shares(tr: Trials, p: dict, variant: str, prior: dict, events, n: int, rng, pool) -> float:
+    """Mean Spearman-Brown split-half of β with each person's shortcut shares estimated."""
+    ev_all = np.array(sorted(events))
+    ev = evidence(tr, p["sigma"], variant)
+    jobs = []
+    for _ in range(n):
+        a = rng.permutation(ev_all)[: len(ev_all) // 2]
+        jobs.append((tr, p, variant, prior, ev, (a, np.setdiff1d(ev_all, a))))
+    return float(np.mean(list(pool.map(_split_job, jobs))))
+
+
+def scores_shares(tr: Trials, p: dict, variant: str, prior: dict, events) -> pd.Series:
+    ev = evidence(tr, p["sigma"], variant)
+    people = np.unique(tr.subject)
+    return pd.Series([person_map(tr, p, variant, prior, np.flatnonzero((tr.subject == s) & np.isin(tr.event, list(events))), ev)
+                      for s in people], index=people)

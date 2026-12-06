@@ -20,7 +20,7 @@ The block's β is scored with the strategy-mixture model, as the 30 items are, a
 - **The base rate is a latent belief.** The evidence is logit(true rate) − logit(what the person believes the average person's chance is). The average-person answer is a noisy reading of that belief, with the same noise as the other answers (evid-reasoning's decision of 2026-12-02). Across people the belief for an event is taken as normal, so given the answer it is shrunk toward the event's mean. This removes the pull toward zero that noise in the answer would give β. How the belief varies across people is a choice made here; evid-reasoning has not settled it.
 - **Evidence alone means adopting the true rate.** In the urn model the evidence-only shortcut answers expit(LLR). Here, ignoring one's own first answer and taking the evidence alone means answering the stated rate; about 13% of Powell's answers equal the rate when the first answer did not.
 
-The other parts are as for the 30 items: on each event a person repeats their first answer, adopts the rate, says 50%, or integrates (log-odds of answer 4 = α · log-odds of answer 1 + β · evidence, with Gaussian noise), with lapses and the shared rounding stage. The model is fitted to all of Powell's data; each person's β is then their posterior mean with the other parameters at the population values and the between-person spread of α and β as the prior. Answer 1 is taken at face value, as the stated prior of the urn items is.
+The other parts are as for the 30 items: on each event a person repeats their first answer, adopts the rate, says 50%, or integrates (log-odds of answer 4 = α · log-odds of answer 1 + β · evidence, with Gaussian noise), with lapses and the shared rounding stage. The model is fitted to all of Powell's data. Then, as in the planned scoring of the 30 items, each person's α, β and three shortcut shares are estimated together (posterior mode), with σ, lapses and rounding at the population values. The priors are normal: for α and β, the between-person means and spreads from an empirical-Bayes fit; for each share, the population value with spread √(ICC × rate × (1 − rate)) from how consistently people use that shortcut. Answer 1 is taken at face value, as the stated prior of the urn items is.
 
 Population fits to Powell's 3,720 answers (9 parameters each; lower AIC is better):
 
@@ -30,7 +30,7 @@ Population fits to Powell's 3,720 answers (9 parameters each; lower AIC is bette
 | adopt-the-rate shortcut, average-person answer taken as the belief | 16,767 | 0.69 | 0.55 | 0.21 | 0.16 | 0.01 | 0.033 |
 | **adopt-the-rate shortcut, base rate a latent belief (the block's score)** | 16,752 | 0.74 | 0.45 | 0.20 | 0.16 | 0.01 | 0.034 |
 
-The adopt-the-rate shortcut is the big improvement (AIC 1,114 lower). Treating the base rate as latent improves the fit a little more (AIC 15 lower) and raises β from 0.69 to 0.74. Between people, β has mean 0.70 and SD 0.21; α has SD 0.03, so it is nearly the same for everyone.
+The adopt-the-rate shortcut is the big improvement (AIC 1,114 lower). Treating the base rate as latent improves the fit a little more (AIC 15 lower) and raises β from 0.69 to 0.74. Between people, β has mean 0.70 and SD 0.21; α has SD 0.03, so it is nearly the same for everyone. Between-person SDs of the shares: repeat 0.23, adopt the rate 0.17, 50% 0.03.
 
 ## Events
 
@@ -63,22 +63,22 @@ Discrimination rests on about 180 people per event (standard error about 0.07). 
 
 ## Reliability of β from the block
 
-From Powell's data: the mean Spearman-Brown split-half over random half-splits of the listed events. *Mixture* is the block's score; *mixture, answer as belief* takes the average-person answer at face value; *least squares* fits each person's β with α fixed at 1 and no shortcuts. *Kept first answer* is the share of trials where answer 4 equals answer 1.
+From Powell's data: the mean Spearman-Brown split-half over random half-splits of the listed events (160 splits for the block's score, 200–300 for the others). *Mixture* is the block's score, with each person's shortcut shares estimated. *Shares fixed* holds them at the population values (an earlier draft's score); *answer as belief* also takes the average-person answer at face value. *Least squares* fits each person's β with α fixed at 1 and no shortcuts. *Kept first answer* is the share of trials where answer 4 equals answer 1.
 
-| events | k | mixture | mixture, answer as belief | least squares | kept first answer |
-|---|---|---|---|---|---|
-| all 20 Powell events | 20 | 0.59 | 0.59 | 0.70 | 37% |
-| the 6 anchors | 6 | 0.19 | 0.27 | 0.43 | 23% |
-| anchors + assault, car break-in (8) | 8 | 0.41 | 0.39 | 0.62 | 24% |
-| **proposed block (10)** | 10 | 0.47 | 0.47 | 0.65 | 25% |
-| the 10 best-discriminating events (chosen on these data) | 10 | 0.52 | 0.51 | 0.67 | 29% |
-| the 8 high-agency events | 8 | 0.32 | 0.37 | 0.54 | 54% |
+| events | k | mixture | shares fixed | shares fixed, answer as belief | least squares | kept first answer |
+|---|---|---|---|---|---|---|
+| all 20 Powell events | 20 | 0.51 | 0.59 | 0.59 | 0.70 | 37% |
+| the 6 anchors | 6 | 0.25 | 0.21 | 0.27 | 0.42 | 23% |
+| anchors + assault, car break-in (8) | 8 | 0.40 | 0.40 | 0.39 | 0.62 | 24% |
+| **proposed block (10)** | 10 | 0.45 | 0.47 | 0.47 | 0.65 | 25% |
+| the 10 best-discriminating events (chosen on these data) | 10 | 0.46 | 0.51 | 0.51 | 0.67 | 29% |
+| the 8 high-agency events | 8 | 0.27 | 0.31 | 0.37 | 0.55 | 54% |
 
-Random sets of 10 of the 20 events (mixture score): median 0.44 (10th–90th percentile 0.33–0.50). The ten events that discriminate best were chosen on these same data, so their figure is optimistic.
+Random sets of 10 of the 20 events (mixture score, 40 sets): median 0.40 (10th–90th percentile 0.30–0.46). The ten events that discriminate best were chosen on these same data, so their figure is optimistic.
 
-**The mixture score is less reliable than least squares (0.47 against 0.65 for the block), and that is expected.** Least squares counts keeping the first answer as β = 0, and how often a person keeps their first answer is itself a stable trait, so it lends least squares reliability that is not about weighing evidence. Across people, β correlates −0.65 with the rate of keeping the first answer under least squares and −0.43 under the mixture (rank correlations, all 20 events). Some of that link remains because, as for the 30 items, the shortcut shares are held at the population values rather than estimated per person. Least squares fitted only to the answers that differ from the first answer gives 0.43 for the block, close to the mixture score: once keeping the first answer is set aside, this is about how reliably ten events measure the weight on evidence.
+**The mixture score is less reliable than least squares (0.45 against 0.65 for the block), and that is expected.** Least squares counts keeping the first answer as β = 0, and how often a person keeps their first answer is itself a stable trait, so it lends least squares reliability that is not about weighing evidence. Across people, β correlates −0.65 with the rate of keeping the first answer under least squares, −0.43 with shares fixed and −0.26 with each person's shares estimated (rank correlations, all 20 events). Estimating the shares per person takes out more of the repeat trait and costs a little reliability (table). Least squares fitted only to the answers that differ from the first answer gives 0.43 for the block, close to the mixture score: once keeping the first answer is set aside, this is about how reliably ten events measure the weight on evidence.
 
-Treating the base rate as latent barely changes the reliability (table); it matters for the level of β more than for the order of people.
+Treating the base rate as latent barely changes the reliability (shares fixed, with and without); it matters for the level of β more than for the order of people.
 
 ## Time
 
@@ -86,13 +86,13 @@ From the survey's total duration, minus about 2.5 minutes for consent, the optim
 
 ## What it can show: people needed
 
-The observed correlation between β from the 30 items and β from the block is the true correlation times √(reliability of the 30 items × reliability of the block). Below: people needed for 80% power (two-sided, .05), with the block at 0.47 (mixture score) and the 30 items at 0.90 (median study) or 0.62 (worst study, Xie & Hayes Expt 2).
+The observed correlation between β from the 30 items and β from the block is the true correlation times √(reliability of the 30 items × reliability of the block). Below: people needed for 80% power (two-sided, .05), with the block at 0.45 (mixture score) and the 30 items at 0.90 (median study) or 0.62 (worst study, Xie & Hayes Expt 2).
 
 | true correlation | observed (median study) | people needed | observed (worst study) | people needed |
 |---|---|---|---|---|
-| 0.3 | 0.19 | 206 | 0.16 | 300 |
-| 0.5 | 0.32 | 73 | 0.27 | 107 |
-| 0.7 | 0.45 | 36 | 0.38 | 54 |
+| 0.3 | 0.19 | 214 | 0.16 | 312 |
+| 0.5 | 0.32 | 76 | 0.26 | 111 |
+| 0.7 | 0.44 | 38 | 0.37 | 56 |
 
 For comparison, the urn-to-domain correlation of β (both at 0.90) for a true correlation of 0.5 would be observed at 0.45 and need 37 people.
 
@@ -109,5 +109,4 @@ The 30 items' reliabilities come from the strategy-mixture model's information, 
 - **Valence.** Eight of the ten events are negative, because the positive events that meet the rules are few. Good and bad news still both occur within negative events, depending on whether the true rate is below or above the person's guess. The follow-up study's new items include balanced positive ones, which could replace heart failure and any cancer once their rates are sourced.
 - **Overlap.** Die before 70 and die before 80 are nested, as are skin cancer and any cancer (skin cancer is out anyway). The two death items are kept because both are anchors; their answers will correlate for that reason.
 - **Sensitive content.** Death, cancer and assault are personal topics. Powell ran them on MTurk without problems, but the consent form should say so.
-- **Length.** Under the mixture score, eight events (anchors plus assault and car break-in) give 0.41 against 0.47 for ten, and all 20 Powell events give 0.59. More events would help more than they did under least squares, at about 18 seconds each for the median person; new events from the follow-up study's bank that meet its rules are the natural source. Six (anchors only) are not enough to score a person.
-- **Per-person shortcut rates.** The block could also estimate each person's rate of keeping the first answer and of adopting the rate, as traits of their own. The 30 items do not do this yet, so the block does not either.
+- **Length.** Under the mixture score, eight events (anchors plus assault and car break-in) give 0.40 against 0.45 for ten, and all 20 Powell events give 0.51. More events would help more than they did under least squares, at about 18 seconds each for the median person; new events from the follow-up study's bank that meet its rules are the natural source. Six (anchors only) are not enough to score a person.
