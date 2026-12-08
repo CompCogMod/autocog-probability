@@ -7,13 +7,13 @@ Answers Derek Powell's review of evid-reasoning PR 29 (7 December 2026): items s
 1. **The strength-dependent model fits better than one weight, in both studies.** With distortion in both, M6 beats M4 by 65 AIC in Study 1a (S ≤ 1.75), 75 over Study 1a's full range, and 226 in Study 1b (both with the prior weight). The median power on strength is β = 0.70 (1a, S ≤ 1.75), 0.79 (1a, full range) and 0.72 (1b); Augenblick et al. report 0.76 for Study 1a. So the median person over-infers from evidence weaker than about S = 1.34 in 1b (a source right 79 times in 100) and under-infers from stronger evidence, and distortion still pulls the report toward 50% on top of that (median λ 0.84 in 1b).
 2. **M6 predicts the strong trials that M4 missed.** Fitted to Study 1a's trials with S ≤ 1.75 and asked about each person's stronger trials, at S = 3.00 M6 expects a mean report of 0.79 with 8.6% of answers at 97% or more; people give 0.82 and 7.8%. M4 expected 0.77 and 1.7%. Within Study 1b, M6 also removes M4's under-prediction of updates on weak evidence (table below).
 3. **Study 1a's people are not described by normal spreads, so the designs are chosen and scored in Study 1b.** In both M6 fits to Study 1a the spread of λ goes to the upper bound of the search and the spread of β to the lower one (list below the fits): the model describes the average answer well but not how people differ. The Study 1a population is shown for comparison only. Study 1b's M6 population needs its noise scaled by 0.33 to match the observed split-half of k.
-4. **For k, 97% items are not needed and a test of only 97% items is the worst; for λ and β, strong items help.** In the Study 1b M6 population, k's reliability is 0.63 for the earlier 97%-only test, 0.73 for the current pilot list, 0.78 for items capped at 80% chosen for k, and 0.78 when 97% items are allowed. Allowing strong items raises λ (0.66 → 0.78 for designs chosen for k and λ) and β (0.12 → 0.34 for designs chosen for k, β and λ), and the selection then mixes them with weak items (16 of 30 items at 95% or more, the rest mostly at 60–75%). Study 1b has no evidence stronger than S = 1.75, so its answers to 97% items (S = 3.48) come from M6's shape; that shape held out of sample in Study 1a up to S = 3.00 (point 2), not beyond.
+4. **For k, 97% items are not needed and a test of only 97% items is the worst. For λ and β, strong items help in the simulation, but that gain may come from the noise model rather than from people.** In the Study 1b M6 population, k's reliability is 0.63 for the earlier 97%-only test, 0.73 for the current pilot list, 0.78 for items capped at 80% chosen for k, and 0.78 when 97% items are allowed. Allowing strong items raises λ (0.66 → 0.78 for designs chosen for k and λ) and β (0.12 → 0.34 for designs chosen for k, β and λ), and the selection then mixes them with weak items (16 of 30 items at 95% or more, the rest mostly at 60–75%). But this population does not answer strong items as people do. On Study 1b's strongest trials (S = 1.75) it gives 17% of answers at 97% or more at the noise designs are scored with (6.3% at the fitted noise); people give 1.6%. On the 97% items of the design chosen for k, β and λ it gives 31%, and no data reach those items (table "Do the populations answer like people at the top of the scale?"). With constant Beta noise an answer near the top has little spread, so strong items look precise about λ and β; the simulation does not show that the test needs 95–97% items for them. The conclusion for k does not rest on this: the 97%-only test is already the worst for k, and it would only fall further if strong items carry less information than the model gives them.
 5. **Each person's power on strength is barely measurable in 30 items.** β's best reliability is 0.34, from designs that mix weak and strong evidence; with items capped at 80% it is at most 0.12. Where strong items enter, k and β trade off in each person's posterior (correlation −0.30 for the design chosen for k, β and λ).
 6. **The prior weight reaches a reliability of 0.51 in a test chosen for all four parameters**, and priors of 2–98% add little (0.53). Study 1b's priors are 25–50%, so the wide-prior figure rests on the model outside its data. People whose prior weight really is 1, scored with the stated prior taken as exact, give k a reliability 0.03 to 0.10 higher (a different simulated population, not a different score).
 7. **The earlier least-squares β mixes k with distortion and, on strong items, with the power.** On the 97%-only test it correlates 0.68 with a simulated person's true k, 0.53 with λ and 0.37 with β; on the items capped at 80% chosen for k, 0.82, 0.34 and 0.06.
 8. **The ranking of designs for k is much the same under M4.** In the Study 1b M4 population k's reliability is 0.64 for the 97%-only test, 0.77 for the pilot list and 0.79 for the items capped at 80% that were chosen for k under M6.
 
-Limits: two datasets from one paper; constant Beta noise; a person's parameters assumed uncorrelated; four-parameter models fitted on a coarser grid; the earlier one-weight version of this file (with its review) is in the repository history.
+Limits: two datasets from one paper; constant Beta noise, which in the Study 1b populations puts too many answers at the top of the scale (point 4); a person's parameters assumed uncorrelated; four-parameter models fitted on a coarser grid; the earlier one-weight version of this file (with its review) is in the repository history.
 
 ## Model
 
@@ -132,6 +132,50 @@ Reports by evidence strength, folded so the evidence points toward H. Predicted:
 | Augenblick 1b | full | strength-dependent + distortion (M6) | 0.50–0.50 | yes | 1485 | 0.623 | 0.614 | 0.7% | 0.8% |
 | Augenblick 1b | full | strength-dependent + distortion (M6) | 1.25–1.25 | yes | 1534 | 0.711 | 0.705 | 1.1% | 3.8% |
 | Augenblick 1b | full | strength-dependent + distortion (M6) | 1.75–1.75 | yes | 1493 | 0.753 | 0.747 | 1.6% | 6.5% |
+
+## Do the populations answer like people at the top of the scale?
+
+Share of reports at 97% or more, by evidence strength (folded toward H), from new people drawn from each generating population on its dataset's trials, at the fitted noise and at the calibrated noise every design is scored with ("Is the fitted model as noisy as people are?", below). Unlike the table above, these are not predictions for the same people from their own answers. The last rows give the share on each design's items at 95% or more, which no dataset here reaches.
+
+| population | data | S | trials | observed | population, fitted noise | population, scored noise |
+|---|---|---|---|---|---|---|
+| Study 1b, M6 + prior weight | Augenblick 1b | 0.05–0.20 | 2988 | 0.5% | 0.3% | 2.9% |
+| Study 1b, M6 + prior weight | Augenblick 1b | 0.50–0.50 | 1485 | 0.7% | 1.1% | 5.7% |
+| Study 1b, M6 + prior weight | Augenblick 1b | 1.25–1.25 | 1534 | 1.1% | 3.8% | 12.2% |
+| Study 1b, M6 + prior weight | Augenblick 1b | 1.75–1.75 | 1493 | 1.6% | 6.3% | 16.9% |
+| Study 1b, M4 + prior weight | Augenblick 1b | 0.05–0.20 | 2988 | 0.5% | 0.2% | 4.8% |
+| Study 1b, M4 + prior weight | Augenblick 1b | 0.50–0.50 | 1485 | 0.7% | 0.9% | 8.5% |
+| Study 1b, M4 + prior weight | Augenblick 1b | 1.25–1.25 | 1534 | 1.1% | 4.1% | 18.4% |
+| Study 1b, M4 + prior weight | Augenblick 1b | 1.75–1.75 | 1493 | 1.6% | 6.9% | 24.6% |
+| Study 1a, M6 (γ from 1b) | Augenblick 1a | 0.00–0.25 | 1717 | 0.3% | 0.0% | 0.0% |
+| Study 1a, M6 (γ from 1b) | Augenblick 1a | 0.27–0.50 | 2147 | 0.1% | 0.0% | 0.0% |
+| Study 1a, M6 (γ from 1b) | Augenblick 1a | 0.75–1.02 | 1106 | 0.2% | 0.1% | 0.4% |
+| Study 1a, M6 (γ from 1b) | Augenblick 1a | 1.25–1.51 | 537 | 0.2% | 0.6% | 1.4% |
+| Study 1a, M6 (γ from 1b) | Augenblick 1a | 1.75–1.75 | 271 | 1.5% | 1.4% | 2.7% |
+| Study 1a, M6 (γ from 1b) | Augenblick 1a | 2.00–2.00 | 263 | 2.7% | 2.3% | 4.0% |
+| Study 1a, M6 (γ from 1b) | Augenblick 1a | 2.48–2.50 | 288 | 5.9% | 4.7% | 6.9% |
+| Study 1a, M6 (γ from 1b) | Augenblick 1a | 3.00–3.00 | 295 | 7.8% | 7.8% | 10.5% |
+| Study 1b, M6 + prior weight | earlier robust test (97% only, priors 10–80%): items at 95% or more | 3.48–3.48 | 30 | | 14.3% | 28.1% |
+| Study 1b, M6 + prior weight | current pilot list (75–97%, priors 20–80%): items at 95% or more | 3.48–3.48 | 12 | | 14.3% | 28.2% |
+| Study 1b, M6 + prior weight | selected for k: ≤ 97%: items at 95% or more | 3.48–3.48 | 6 | | 14.9% | 27.5% |
+| Study 1b, M6 + prior weight | selected for k and λ: ≤ 97%: items at 95% or more | 2.94–3.48 | 12 | | 23.0% | 38.8% |
+| Study 1b, M6 + prior weight | selected for k, β and λ: ≤ 97%: items at 95% or more | 2.94–3.48 | 16 | | 17.6% | 30.8% |
+| Study 1b, M6 + prior weight | selected for all four: ≤ 97%: items at 95% or more | 2.94–3.48 | 14 | | 17.0% | 29.5% |
+| Study 1b, M6 + prior weight | selected for all four: ≤ 97%, priors 2–98%: items at 95% or more | 2.94–3.48 | 14 | | 18.3% | 30.0% |
+| Study 1b, M4 + prior weight | earlier robust test (97% only, priors 10–80%): items at 95% or more | 3.48–3.48 | 30 | | 14.5% | 37.2% |
+| Study 1b, M4 + prior weight | current pilot list (75–97%, priors 20–80%): items at 95% or more | 3.48–3.48 | 12 | | 14.5% | 37.3% |
+| Study 1b, M4 + prior weight | selected for k: ≤ 97%: items at 95% or more | 3.48–3.48 | 6 | | 14.3% | 35.8% |
+| Study 1b, M4 + prior weight | selected for k and λ: ≤ 97%: items at 95% or more | 2.94–3.48 | 12 | | 19.1% | 43.5% |
+| Study 1b, M4 + prior weight | selected for k, β and λ: ≤ 97%: items at 95% or more | 2.94–3.48 | 16 | | 15.7% | 37.5% |
+| Study 1b, M4 + prior weight | selected for all four: ≤ 97%: items at 95% or more | 2.94–3.48 | 14 | | 15.2% | 36.1% |
+| Study 1b, M4 + prior weight | selected for all four: ≤ 97%, priors 2–98%: items at 95% or more | 2.94–3.48 | 14 | | 15.3% | 35.2% |
+| Study 1a, M6 (γ from 1b) | earlier robust test (97% only, priors 10–80%): items at 95% or more | 3.48–3.48 | 30 | | 14.4% | 16.3% |
+| Study 1a, M6 (γ from 1b) | current pilot list (75–97%, priors 20–80%): items at 95% or more | 3.48–3.48 | 12 | | 14.5% | 16.3% |
+| Study 1a, M6 (γ from 1b) | selected for k: ≤ 97%: items at 95% or more | 3.48–3.48 | 6 | | 15.1% | 16.5% |
+| Study 1a, M6 (γ from 1b) | selected for k and λ: ≤ 97%: items at 95% or more | 2.94–3.48 | 12 | | 29.3% | 30.7% |
+| Study 1a, M6 (γ from 1b) | selected for k, β and λ: ≤ 97%: items at 95% or more | 2.94–3.48 | 16 | | 20.5% | 21.7% |
+| Study 1a, M6 (γ from 1b) | selected for all four: ≤ 97%: items at 95% or more | 2.94–3.48 | 14 | | 20.1% | 21.1% |
+| Study 1a, M6 (γ from 1b) | selected for all four: ≤ 97%, priors 2–98%: items at 95% or more | 2.94–3.48 | 14 | | 21.9% | 22.8% |
 
 ## Generating populations
 

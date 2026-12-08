@@ -1009,6 +1009,8 @@ Treating the base rate as answered rather than latent gives almost the same reli
 
 ### 2026-12-08 — Conservatism versus distortion with the strength-dependent update (M5/M6)
 
+*Restated after the design review (next entry): the gains strong items give λ and β may come from the noise model, which puts far too many answers at the top of the scale in Study 1b; they are not shown.*
+
 **Why.** The design review of 7 December found that the one-weight model (M4) does not hold at strong evidence, and the misfit had the shape of strength-insensitive updating. George asked for the plan's M5/M6 to be added. Claude added and ran them. Nothing here is a decision. The script, its tests and `summary.md` now replace the M4-only version (in git history at 3d4604a0).
 
 **Model.** The update is g(ℓ) = sign(ℓ) · k · S^β (the plan's strength-dependent form; β = 1 is one weight, k = α). M5 and M6 are fitted alongside M1–M4, and so is M6 with the weight on the prior γ in Study 1b. Four-parameter models use a coarser grid. Study 1a is fitted to its full range (S up to 3.00) and to S ≤ 1.75.
@@ -1023,7 +1025,7 @@ Treating the base rate as answered rather than latent gives almost the same reli
   - 0.78 for items capped at 80% chosen for k;
   - 0.78 when 97% items are allowed.
   - The ranking is much the same under M4.
-- **λ and β need strong items.**
+- **λ and β need strong items** (in the simulation; see the next entry).
   - λ goes from 0.66 to 0.78 when 97% items are allowed (chosen for k and λ).
   - β goes from 0.12 to 0.34 (chosen for k, β and λ). The selection then mixes 16 items at 95% or more with mostly 60–75% items.
   - The 97% answers in 1b are extrapolated from M6's shape, which held out of sample in 1a to S = 3.00.
@@ -1041,3 +1043,18 @@ Treating the base rate as answered rather than latent gives almost the same reli
 - A person's parameters are assumed uncorrelated.
 - Study 1a's individual differences are not described by normal spreads.
 - No data reach S = 3.48.
+
+### 2026-12-08 — Design review: do the strong-item gains for λ and β come from the noise model?
+
+**Why.** The design review of evid-reasoning PR 29 (Opus 5.5; Fable credits unavailable) found that the "λ and β need strong items" result is scored in a population that gives several times more answers of 97% or more than people do. With constant Beta noise an answer near the top has little spread, so strong items look precise about λ and β. The out-of-sample match in Study 1a (previous entry) is one fit at its fitted noise, not the population designs are scored in. George chose to restate and add the comparison. It also found that the committed script had lost `fit_by_strength` and `S_BINS` in an edit after the run; both are restored, and regenerating the strength checks reproduces `fit_by_strength.csv` exactly.
+
+**Added.** `population_strength_check.csv` and a table in `summary.md` ("Do the populations answer like people at the top of the scale?"): the share of answers at 97% or more from new people drawn from each generating population, at the fitted noise and at the noise designs are scored with, next to the observed share, plus the share on each design's items at 95% or more.
+
+**Results.**
+- **Study 1b M6 population, strongest trials (S = 1.75):** 16.9% at the scored noise and 6.3% at the fitted noise, against 1.6% observed. The M4 population is worse (24.6%).
+- **On the 97% items of the design chosen for k, β and λ,** it gives 31%. No data reach those items.
+- **The Study 1a M6 population is close to people** (10.5% against 7.8% at S = 3.00), but its spreads are at the search bounds, so it cannot stand in for individual differences.
+
+**Restated** (`summary.md`, point 4): the simulation does not show that the test needs 95–97% items for λ or β. The conclusion for k stands: the 97%-only test is already the worst for k, and would only fall further if strong items carry less information than the model gives them.
+
+**What it suggests, not decided.** A response model whose noise near the ends of the scale matches people (for example, noise that does not shrink toward the bounds), or pilot data at 95–97%, before the item list is fixed for λ and β.

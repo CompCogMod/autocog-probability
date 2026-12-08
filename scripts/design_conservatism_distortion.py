@@ -602,7 +602,7 @@ def fmt(x, nd=2):
     return "" if pd.isna(x) else f"{x:.{nd}f}".replace("-", "−")
 
 
-def findings(fits, pops, by_s, check, scale, designs, evals):
+def findings(fits, pops, by_s, check, scale, designs, evals, pc):
     """The main results, with their numbers read from the tables below."""
     M4, M6, G4, G6 = ("evidence weight + distortion (M4)", "strength-dependent + distortion (M6)",
                       "evidence + prior weights + distortion", "M6 + prior weight")
@@ -626,6 +626,8 @@ def findings(fits, pops, by_s, check, scale, designs, evals):
     kbl80, kbl97 = "selected for k, β and λ: ≤ 80%", "selected for k, β and λ: ≤ 97%"
     all4, all4w = "selected for all four: ≤ 97%", "selected for all four: ≤ 97%, priors 2–98%"
     n97 = lambda d: int((designs[d]["accuracy"] >= 0.95).sum())
+    p1 = pc[(pc["population"] == PRIMARY) & (pc["source"] == "Augenblick 1b")].sort_values("S_low").iloc[-1]
+    pd97 = pc[(pc["population"] == PRIMARY) & (pc["source"] == "design")].set_index("design")
     return [
         "## What this shows", "",
         "1. **The strength-dependent model fits better than one weight, in both studies.** With distortion in both, M6 beats M4 by "
@@ -647,14 +649,20 @@ def findings(fits, pops, by_s, check, scale, designs, evals):
         "fits): the model describes the average answer well but not how people differ. The Study 1a population is shown for "
         "comparison only. "
         f"Study 1b's M6 population needs its noise scaled by {fmt(scale[PRIMARY])} to match the observed split-half of k.",
-        "4. **For k, 97% items are not needed and a test of only 97% items is the worst; for λ and β, strong items help.** In the "
+        "4. **For k, 97% items are not needed and a test of only 97% items is the worst. For λ and β, strong items help in the "
+        "simulation, but that gain may come from the noise model rather than from people.** In the "
         f"Study 1b M6 population, k's reliability is {r(old)} for the earlier 97%-only test, {r(pilot)} for the current pilot list, "
         f"{r(k80)} for items capped at 80% chosen for k, and {r(k97)} when 97% items are allowed. Allowing strong items raises λ "
         f"({r(kl80, 'rel_lam')} → {r(kl97, 'rel_lam')} for designs chosen for k and λ) and β ({r(kbl80, 'rel_beta')} → "
         f"{r(kbl97, 'rel_beta')} for designs chosen for k, β and λ), and the selection then mixes them with weak items "
-        f"({n97(kbl97)} of 30 items at 95% or more, the rest mostly at 60–75%). Study 1b has no evidence stronger than S = "
-        f"{DESIGN_MAX_S}, so its answers to 97% items (S = 3.48) come from M6's shape; that shape held out of sample in Study 1a up "
-        "to S = 3.00 (point 2), not beyond.",
+        f"({n97(kbl97)} of 30 items at 95% or more, the rest mostly at 60–75%). But this population does not answer strong items as "
+        f"people do. On Study 1b's strongest trials (S = {p1['S_high']:.2f}) it gives {p1['pop_97_scored']:.0%} of answers at 97% or "
+        f"more at the noise designs are scored with ({p1['pop_97_fitted']:.1%} at the fitted noise); people give {p1['obs_97']:.1%}. "
+        f"On the 97% items of the design chosen for k, β and λ it gives {pd97.loc[kbl97, 'pop_97_scored']:.0%}, and no data reach "
+        "those items (table \"Do the populations answer like people at the top of the scale?\"). With constant Beta noise an answer "
+        "near the top has little spread, so strong items look precise about λ and β; the simulation does not show that the test "
+        "needs 95–97% items for them. The conclusion for k does not rest on this: the 97%-only test is already the worst for k, and "
+        "it would only fall further if strong items carry less information than the model gives them.",
         "5. **Each person's power on strength is barely measurable in 30 items.** β's best reliability is "
         f"{fmt(e['rel_beta'].max())}, from designs that mix weak and strong evidence; with items capped at 80% it is at most "
         f"{fmt(e.loc[[k80, kl80, kbl80], 'rel_beta'].max())}. Where strong items enter, k and β trade off in each person's posterior "
@@ -672,7 +680,8 @@ def findings(fits, pops, by_s, check, scale, designs, evals):
         "8. **The ranking of designs for k is much the same under M4.** In the Study 1b M4 population k's reliability is "
         f"{fmt(e4.loc[old, 'rel_alpha'])} for the 97%-only test, {fmt(e4.loc[pilot, 'rel_alpha'])} for the pilot list and "
         f"{fmt(e4.loc[k80, 'rel_alpha'])} for the items capped at 80% that were chosen for k under M6.", "",
-        "Limits: two datasets from one paper; constant Beta noise; a person's parameters assumed uncorrelated; four-parameter models fitted "
+        "Limits: two datasets from one paper; constant Beta noise, which in the Study 1b populations puts too many answers at the "
+        "top of the scale (point 4); a person's parameters assumed uncorrelated; four-parameter models fitted "
         "on a coarser grid; the earlier one-weight version of this file (with its review) is in the repository history.", "",
     ]
 
@@ -693,13 +702,13 @@ def bound_notes(fits):
     return out
 
 
-def write_markdown(fits, pops, by_s, check, scale, designs, evals, path):
+def write_markdown(fits, pops, by_s, check, scale, designs, evals, pc, path):
     L = ["# A test that separates conservatism from distortion: design simulation", "",
          "Answers Derek Powell's review of evid-reasoning PR 29 (7 December 2026): items selected with the analysis plan's own response "
          "model, with no lapse or shortcut component, and per-person recovery and trade-offs reported for each design. The strength-dependent "
          "update (the plan's M5/M6) was added on 8 December, after the design review found that the one-weight model (M4) does not hold "
          "at strong evidence. Script: `scripts/design_conservatism_distortion.py`; tests: `tests/test_conservatism_distortion.py`.", "",
-         *findings(fits, pops, by_s, check, scale, designs, evals),
+         *findings(fits, pops, by_s, check, scale, designs, evals, pc),
          "## Model", "",
          "Symbols as in the analysis plan (`docs/conservatism-v-distortion-analysis-plan.md` §3.1–3.2 in evid-reasoning), with a weight on "
          "the prior γ added:", "",
@@ -746,6 +755,19 @@ def write_markdown(fits, pops, by_s, check, scale, designs, evals, path):
     for r in by_s.sort_values(["source", "fit", "model", "S_low"]).itertuples():
         L.append(f"| {r.source} | {r.fit} | {r.model} | {r.S_low:.2f}–{r.S_high:.2f} | {'yes' if r.within_fit else 'no'} | {r.trials} | "
                  f"{r.obs_mean:.3f} | {r.pred_mean:.3f} | {r.obs_97:.1%} | {r.pred_97:.1%} |")
+
+    L += ["", "## Do the populations answer like people at the top of the scale?", "",
+          "Share of reports at 97% or more, by evidence strength (folded toward H), from new people drawn from each generating population "
+          "on its dataset's trials, at the fitted noise and at the calibrated noise every design is scored with (\"Is the fitted model as "
+          "noisy as people are?\", below). Unlike the table above, these are not predictions for the same people from their own answers. "
+          "The last rows give the share on each design's items at 95% or more, which no dataset here reaches.", "",
+          "| population | data | S | trials | observed | population, fitted noise | population, scored noise |", "|---|---|---|---|---|---|---|"]
+    for r in pc[pc["source"] != "design"].itertuples():
+        L.append(f"| {r.population} | {r.source} | {r.S_low:.2f}–{r.S_high:.2f} | {r.trials} | {r.obs_97:.1%} | {r.pop_97_fitted:.1%} | "
+                 f"{r.pop_97_scored:.1%} |")
+    for r in pc[pc["source"] == "design"].itertuples():
+        L.append(f"| {r.population} | {r.design}: items at 95% or more | {r.S_low:.2f}–{r.S_high:.2f} | {r.trials} | | "
+                 f"{r.pop_97_fitted:.1%} | {r.pop_97_scored:.1%} |")
 
     L += ["", "## Generating populations", "",
           f"Designs are selected for, and scored first in, **{PRIMARY}**. The other two are shown for comparison: the same study under "
@@ -872,6 +894,46 @@ def fit_by_strength(t_fit, t_pred, pop, label, chunk=100):
     return pd.DataFrame(rows)
 
 
+def population_strength_check(t_full, pops, scale, designs=None, n_people=20000, seed=7):
+    """Share of reports at 97% or more that each generating population produces, by strength, against people.
+
+    Unlike fit_by_strength, these are draws from the population (new simulated people on the dataset's trials), at
+    the fitted noise and at the calibrated noise that designs are scored with. Rows with source "design" give the
+    shares on the 97% items of each design that has them (no observed value).
+    """
+    rows = []
+    for label, pop in pops.items():
+        z = draw_people(pop, n_people, np.random.default_rng(seed))
+        v = values(z)
+
+        def share(prior, ell, phi):
+            mu = report_mean(v["alpha"], v["gamma"], v["lam"], prior[None], ell[None], v["beta"])
+            return beta_dist.sf(0.965, mu * phi, (1 - mu) * phi).mean(axis=0)
+
+        d = t_full[t_full["source"] == pop["source"]]
+        neg = d["log_lr"].to_numpy() < 0
+        f = pd.DataFrame({"prior": np.where(neg, 1 - d["prior"], d["prior"]), "S": np.abs(d["log_lr"].to_numpy()),
+                          "obs_97": (np.where(neg, 1 - d["response"], d["response"]) >= 0.965).astype(float)})
+        items = f.groupby(["prior", "S"]).size().reset_index(name="n")
+        for col, phi in (("pop_97_fitted", pop["phi"]), ("pop_97_scored", pop["phi"] * scale[label])):
+            items[col] = share(items["prior"].to_numpy(), items["S"].to_numpy(), phi)
+        f = f.merge(items, on=["prior", "S"])
+        f["bin"] = pd.cut(f["S"], S_BINS)
+        for _, g in f.groupby("bin", observed=True):
+            rows.append({"population": label, "source": pop["source"], "S_low": g["S"].min(), "S_high": g["S"].max(),
+                         "trials": len(g), **{c: g[c].mean() for c in ("obs_97", "pop_97_fitted", "pop_97_scored")}})
+        for name, it in (designs or {}).items():
+            strong = it[it["accuracy"] >= 0.95]
+            if len(strong) == 0:
+                continue
+            p = np.where(strong["ell"] < 0, 1 - strong["prior"], strong["prior"])
+            s = np.abs(strong["ell"].to_numpy())
+            rows.append({"population": label, "source": "design", "design": name, "S_low": s.min(), "S_high": s.max(),
+                         "trials": len(strong), "obs_97": np.nan, "pop_97_fitted": share(p, s, pop["phi"]).mean(),
+                         "pop_97_scored": share(p, s, pop["phi"] * scale[label]).mean()})
+    return pd.DataFrame(rows)
+
+
 def strength_checks(fits, sets, t_full):
     rows = []
     for _, r in fits[fits["model"].isin(CHECKED)].iterrows():
@@ -893,9 +955,12 @@ def main():
         dz = pd.read_csv(OUT / "designs.csv")
         designs = {n: d.drop(columns="design").reset_index(drop=True) for n, d in dz.groupby("design", sort=False)}
         scale = pd.read_csv(OUT / "phi_scale.csv", index_col="population")["phi_scale"].to_dict()
-        write_markdown(fits, build_populations(fits), pd.read_csv(OUT / "fit_by_strength.csv"),
+        pops = build_populations(fits)
+        pc = population_strength_check(source_trials(), pops, scale, designs)
+        pc.to_csv(OUT / "population_strength_check.csv", index=False)
+        write_markdown(fits, pops, pd.read_csv(OUT / "fit_by_strength.csv"),
                        pd.read_csv(OUT / "split_half_check.csv"), scale, designs, pd.read_csv(OUT / "design_reliability.csv"),
-                       OUT / "summary.md")
+                       pc, OUT / "summary.md")
         return
     rng = np.random.default_rng(args.seed)
     t_full, t_cap = source_trials(), source_trials(DESIGN_MAX_S)
@@ -936,7 +1001,9 @@ def main():
         jobs.sort(key=lambda j: j[2] != PRIMARY)  # the four-parameter scoring first
         evals = pd.DataFrame(pool.map(_eval_job, jobs))
     evals.to_csv(OUT / "design_reliability.csv", index=False)
-    write_markdown(fits, pops, by_s, check, scale, designs, evals, OUT / "summary.md")
+    pc = population_strength_check(t_full, pops, scale, designs)
+    pc.to_csv(OUT / "population_strength_check.csv", index=False)
+    write_markdown(fits, pops, by_s, check, scale, designs, evals, pc, OUT / "summary.md")
     print("wrote", OUT / "summary.md", f"[{time.time() - t0:.0f}s]")
 
 
