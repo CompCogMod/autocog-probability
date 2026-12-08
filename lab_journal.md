@@ -1006,3 +1006,38 @@ Treating the base rate as answered rather than latent gives almost the same reli
 - λ is hard to measure per person in the Study 1a population; in the Study 1b population the designs chosen for λ reach 0.60–0.75.
 
 **What it suggests, not decided.** The strong-end misfit in both directions, and the weak-evidence underprediction, are the strength-insensitive pattern the plan's M5/M6 model. A design that has to rank strong against moderate items needs that model in the simulation, or pilot data at those strengths.
+
+### 2026-12-08 — Conservatism versus distortion with the strength-dependent update (M5/M6)
+
+**Why.** The design review of 7 December found that the one-weight model (M4) does not hold at strong evidence, and the misfit had the shape of strength-insensitive updating. George asked for the plan's M5/M6 to be added. Claude added and ran them. Nothing here is a decision. The script, its tests and `summary.md` now replace the M4-only version (in git history at 3d4604a0).
+
+**Model.** The update is g(ℓ) = sign(ℓ) · k · S^β (the plan's strength-dependent form; β = 1 is one weight, k = α). M5 and M6 are fitted alongside M1–M4, and so is M6 with the weight on the prior γ in Study 1b. Four-parameter models use a coarser grid. Study 1a is fitted to its full range (S up to 3.00) and to S ≤ 1.75.
+
+**Results.**
+- **M6 beats M4:** by 65 AIC in Study 1a (S ≤ 1.75), 75 over 1a's full range, and 226 in Study 1b (with γ). Median power β is 0.70, 0.79 and 0.72, against Augenblick et al.'s 0.76. In 1b the median person over-infers below about S = 1.34 (a source right 79 times in 100), and distortion still adds a pull toward 50% (median λ 0.84).
+- **Out of sample, M6 predicts Study 1a's strong trials.** Fitted to S ≤ 1.75, at S = 3.00 it expects 8.6% of answers at 97% or more, against 7.8% observed. M4 expected 1.7%. The mean is slightly low (0.79 against 0.82). In 1b, M6 removes M4's under-prediction on weak evidence.
+- **Study 1a's spreads hit the search bounds** (λ at 5, β at 0.03), so designs are chosen and scored in Study 1b's M6 population with γ. Its noise is scaled by 0.33 to match the observed split-half. Study 1b M4 and Study 1a M6 are shown for comparison.
+- **k (the weight at S = 1), 30 items:**
+  - 0.63 for the 97%-only test;
+  - 0.73 for the pilot list;
+  - 0.78 for items capped at 80% chosen for k;
+  - 0.78 when 97% items are allowed.
+  - The ranking is much the same under M4.
+- **λ and β need strong items.**
+  - λ goes from 0.66 to 0.78 when 97% items are allowed (chosen for k and λ).
+  - β goes from 0.12 to 0.34 (chosen for k, β and λ). The selection then mixes 16 items at 95% or more with mostly 60–75% items.
+  - The 97% answers in 1b are extrapolated from M6's shape, which held out of sample in 1a to S = 3.00.
+- **β per person is barely measurable:** at most 0.34.
+- **γ:** 0.51 when chosen for, and 0.53 with priors of 2–98%, which lie outside the data.
+- **The earlier least-squares β:**
+  - on the 97% test: 0.68 with true k, 0.53 with λ and 0.37 with β;
+  - on items capped at 80%: 0.82, 0.34 and 0.06.
+
+**Fixed along the way:** simulated split-half is not monotone in φ, so the first run's calibration returned NaN and the designs built on it were meaningless. Calibration now interpolates at the first crossing (tested), and the run stops if the noise is not finite.
+
+**Limits.**
+- Two datasets from one paper.
+- Constant Beta noise.
+- A person's parameters are assumed uncorrelated.
+- Study 1a's individual differences are not described by normal spreads.
+- No data reach S = 3.48.

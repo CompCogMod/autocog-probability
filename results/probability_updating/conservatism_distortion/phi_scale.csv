@@ -1,3 +1,4 @@
-source,phi_scale
-Augenblick 1a,0.6400540311138592
-Augenblick 1b,0.2404450051807213
+population,phi_scale
+"Study 1b, M6 + prior weight",0.3319518284423277
+"Study 1b, M4 + prior weight",0.22287904320198462
+"Study 1a, M6 (γ from 1b)",0.7262270402800902
