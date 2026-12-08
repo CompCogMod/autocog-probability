@@ -957,3 +957,32 @@ Treating the base rate as answered rather than latent gives almost the same reli
    - Should we fit hierarchically, with subject-level parameters, instead of pooling each study?
    - Within-subject response variability across repeated identical items is the most direct test of sampling vs. bias. Do any of the existing datasets have repeated items?
 6. **Git:** nothing is pushed. Three local commits are ahead of `origin/main`.
+
+### 2026-12-07 — A test that separates conservatism from distortion: design simulation
+
+**Why.** Derek Powell's review of evid-reasoning PR 29 (7 December) asked for the item selection to be rerun with a generating model that has a weight on evidence, a weight on the prior and a distortion, with per-person recovery and trade-offs reported, and with no lapse or shortcut component carrying the pull toward 50%. George asked for this simulation; Claude wrote and ran it. Nothing here is a decision. Script `scripts/design_conservatism_distortion.py`, tests `tests/test_conservatism_distortion.py`, results and full tables in `results/probability_updating/conservatism_distortion/summary.md`.
+
+**Model.** The analysis plan's symbols: logit π₁ = γ·logit(prior) + α·ℓ; report mean λ·π₁ + (1 − λ)/2; Beta noise with precision φ. Every report is fitted. Each person has their own log α, log γ, logit λ from independent normals. Population values come from empirical-Bayes fits on a grid to Augenblick et al. (2025) Study 1a (one-card questions) and Study 1b, trials with S ≤ 1.75. These are the only kept stated-prior datasets not stopped on 7 December. Study 1a borrows γ from 1b because all its priors are 50%.
+
+**Results.**
+- **The fits.** Without a lapse, adding distortion takes most of the conservatism away.
+  - With a weight on evidence alone, the median α is 0.67 (1a) and 0.71 (1b).
+  - In the best models the median α is 1.32 (1a) and 1.12 (1b), with λ 0.61 and 0.79. Those models win by 156 and 1,216 AIC.
+  - In 1a, with every prior at 50%, this may be strength-insensitive updating instead, which needs the plan's M5/M6. It is not in this model.
+- **Noise.** People simulated from the fits are still more consistent than real people: split-half α is 0.64 against 0.55 observed in 1a, and 0.79 against 0.63 in 1b. So designs are scored with φ scaled down until the two match (× 0.64 and × 0.24). This replaces the earlier calibration factor k.
+- **Reliability of α** (30 trials, worse population, calibrated noise, γ estimated):
+  - 0.65 for the earlier 97%-only test;
+  - 0.78 for the current pilot list;
+  - 0.81 for items capped at 80% accuracy (S ≤ 1.39) and chosen for α.
+  - So under Beta noise, items capped at 80% are not worse than 97% items. The selection still picks the strongest evidence allowed, so items below S = 0.6 would have to be added by rule.
+- **α and λ both per person.** Chosen for both, the reliabilities are 0.72 for α and 0.37 for λ, and the two correlate about −0.4 in a person's posterior. λ is weakest in the 1a population, where people differ little in it.
+- **γ.**
+  - Its reliability is 0.37 with priors of 10–90%, and 0.39 with priors of 2–98%.
+  - So extreme priors barely help, against the review's expectation.
+  - Taking the stated prior as exact raises α's reliability by up to 0.09.
+- **The earlier least-squares β.** On the 97%-only test it correlates 0.62 with true α and 0.60 with true λ. On the items capped at 80%, it is 0.84 and 0.32. This bears out the review's point that strong items let the earlier score measure distortion.
+
+**Limits.**
+- Two datasets from one paper, and constant Beta noise (the plan's model of record).
+- A person's parameters are assumed uncorrelated, and the weight is assumed not to depend on strength.
+- The noise had to be scaled by 0.24 in 1b, so the model still misses something about how people differ from one half of their trials to the other.
