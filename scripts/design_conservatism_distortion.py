@@ -821,6 +821,57 @@ def write_markdown(fits, pops, by_s, check, scale, designs, evals, path):
 
 # --------------------------------------------------------------------------- main
 
+# --------------------------------------------------------------------------- fit by strength
+
+S_BINS = [-0.01, 0.26, 0.55, 1.1, 1.6, 1.76, 2.1, 2.6, 3.1]  # 1.76 splits the capped range from beyond it
+
+
+def fit_by_strength(t_fit, t_pred, pop, label, chunk=100):
+    """Does a fitted model reproduce the reports at each evidence strength?
+
+    Each person's posterior comes from their trials in t_fit; predictions are for their trials in t_pred, so
+    trials stronger than the fit's range are predicted out of sample. Reports are folded so the evidence points
+    toward H. Each trial's prediction is its person's posterior expectation (fitted noise) of the mean report
+    and of the chance of answering 97% or more.
+    """
+    source = pop["source"]
+    df = t_fit[t_fit["source"] == source]
+    grid = Grid(pop["free"], grid_sizes(pop["free"], fine=True))
+    n = int(df["unit"].max()) + 1
+    data = aggregate(df["prior"].to_numpy(), df["log_lr"].to_numpy(), df["response"].to_numpy(), df["unit"].to_numpy(), n)
+    code = df.drop_duplicates("subject_id").set_index("subject_id")["unit"]
+    d = t_pred[(t_pred["source"] == source) & t_pred["subject_id"].isin(code.index)]
+    unit_of = code.loc[d["subject_id"]].to_numpy()
+    neg = d["log_lr"].to_numpy() < 0
+    prior_f = np.where(neg, 1 - d["prior"].to_numpy(), d["prior"].to_numpy())
+    ell_f = np.abs(d["log_lr"].to_numpy())
+    y_f = np.where(neg, 1 - d["response"].to_numpy(), d["response"].to_numpy())
+    items, inv = np.unique(np.column_stack([np.round(prior_f, 9), np.round(ell_f, 9)]), axis=0, return_inverse=True)
+    inv = np.asarray(inv).ravel()
+    v = grid.val
+    mu = report_mean(v["alpha"][:, None], v["gamma"][:, None], v["lam"][:, None], items[None, :, 0], items[None, :, 1],
+                     v["beta"][:, None])
+    hi = beta_dist.sf(0.965, mu * pop["phi"], (1 - mu) * pop["phi"])
+    lp = grid.log_prior(pop["m"], pop["tau"])
+    pm, ph = np.empty((n, len(items))), np.empty((n, len(items)))
+    for s in range(0, n, chunk):
+        sl = slice(s, s + chunk)
+        sub = Data(data.prior, data.ell, data.cnt[:, sl], data.sly[:, sl], data.sl1y[:, sl])
+        ll = loglik(grid, sub, pop["phi"]) + lp[:, None]
+        w = np.exp(ll - logsumexp(ll, axis=0))
+        pm[sl], ph[sl] = w.T @ mu, w.T @ hi
+    f = pd.DataFrame({"S": ell_f, "obs_mean": y_f, "pred_mean": pm[unit_of, inv], "obs_97": (y_f >= 0.965).astype(float),
+                      "pred_97": ph[unit_of, inv]})
+    f["bin"] = pd.cut(f["S"], S_BINS)
+    max_fit = df["log_lr"].abs().max() + 0.01
+    rows = []
+    for _, g in f.groupby("bin", observed=True):
+        rows.append({"fit": label, "model": pop["model"], "source": source, "within_fit": g["S"].max() <= max_fit,
+                     "S_low": g["S"].min(), "S_high": g["S"].max(), "trials": len(g),
+                     **{c: g[c].mean() for c in ("obs_mean", "pred_mean", "obs_97", "pred_97")}})
+    return pd.DataFrame(rows)
+
+
 def strength_checks(fits, sets, t_full):
     rows = []
     for _, r in fits[fits["model"].isin(CHECKED)].iterrows():

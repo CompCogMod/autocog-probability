@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 from scipy import integrate
 from scipy.special import expit, logit
 from scipy.stats import beta as beta_dist
@@ -99,3 +100,23 @@ def test_noise_calibration_takes_the_first_crossing():
     assert cd.PHI_SCALES[4] < c < cd.PHI_SCALES[3]
     assert cd.calibrate_scale(sims, 0.80) == 1.0
     assert cd.calibrate_scale(sims, 0.50) == cd.PHI_SCALES[-1]
+
+
+def test_fit_by_strength_predicts_trials_beyond_the_fit():
+    # The strength check runs end to end and marks bins beyond the fitted range.
+    rng = np.random.default_rng(2)
+    n_people, prior = 8, 0.5
+    ells = np.tile([0.4, 1.2, 1.7, 2.5], 6)
+    rows = []
+    for p in range(n_people):
+        mu = cd.report_mean(0.8, 1.0, 0.9, prior, ells, 0.7)
+        y = np.round(rng.beta(mu * 20, (1 - mu) * 20), 2)
+        rows += [{"source": "S", "subject_id": f"p{p}", "unit": p, "prior": prior, "log_lr": l, "response": r}
+                 for l, r in zip(ells, y)]
+    t = pd.DataFrame(rows)
+    pop = {"source": "S", "model": "M6", "free": ("alpha", "lam", "beta"), "phi": 20.0,
+           "m": {"alpha": np.log(0.8), "lam": 2.2, "beta": np.log(0.7)}, "tau": {"alpha": 0.3, "lam": 0.5, "beta": 0.2}}
+    out = cd.fit_by_strength(t[t["log_lr"] <= 1.75], t, pop, "capped")
+    assert out["trials"].sum() == len(t)
+    assert list(out["within_fit"]) == [True, True, True, False]
+    assert out[["pred_mean", "pred_97"]].notna().all().all()
