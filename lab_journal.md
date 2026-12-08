@@ -960,6 +960,8 @@ Treating the base rate as answered rather than latent gives almost the same reli
 
 ### 2026-12-07 — A test that separates conservatism from distortion: design simulation
 
+*Restated after the design review (next entry): the conclusions about 97% items, extreme priors and the least-squares β at strong evidence rest on the model beyond its data and are not shown.*
+
 **Why.** Derek Powell's review of evid-reasoning PR 29 (7 December) asked for the item selection to be rerun with a generating model that has a weight on evidence, a weight on the prior and a distortion, with per-person recovery and trade-offs reported, and with no lapse or shortcut component carrying the pull toward 50%. George asked for this simulation; Claude wrote and ran it. Nothing here is a decision. Script `scripts/design_conservatism_distortion.py`, tests `tests/test_conservatism_distortion.py`, results and full tables in `results/probability_updating/conservatism_distortion/summary.md`.
 
 **Model.** The analysis plan's symbols: logit π₁ = γ·logit(prior) + α·ℓ; report mean λ·π₁ + (1 − λ)/2; Beta noise with precision φ. Every report is fitted. Each person has their own log α, log γ, logit λ from independent normals. Population values come from empirical-Bayes fits on a grid to Augenblick et al. (2025) Study 1a (one-card questions) and Study 1b, trials with S ≤ 1.75. These are the only kept stated-prior datasets not stopped on 7 December. Study 1a borrows γ from 1b because all its priors are 50%.
@@ -986,3 +988,21 @@ Treating the base rate as answered rather than latent gives almost the same reli
 - Two datasets from one paper, and constant Beta noise (the plan's model of record).
 - A person's parameters are assumed uncorrelated, and the weight is assumed not to depend on strength.
 - The noise had to be scaled by 0.24 in 1b, so the model still misses something about how people differ from one half of their trials to the other.
+
+### 2026-12-07 — Design review: does the conservatism-versus-distortion fit hold at strong evidence?
+
+**Why.** The design review of evid-reasoning PR 29 (Opus 5.5; Fable credits unavailable) found that three conclusions of the entry above rest on the model outside the data it was fitted to: "97% items are worse" and the reading of the least-squares β both use simulated answers at S = 3.48, and "extreme priors hardly help" uses priors of 2–98%, while the fits used S ≤ 1.75 and γ came only from priors of 25–50%. George chose to refit and restate. The script now also fits Study 1a over its full range (S up to 3.00) and checks both fits against the reports at each strength; the capped fit predicts each person's stronger trials from their weaker ones. Results in `summary.md`, section "Does the fit hold at strong evidence?", and `fit_by_strength.csv`, `population_fits_full_range.csv`.
+
+**Results.**
+- **The capped fit misses the strong trials.** At S = 3.00 it expects a mean report of 0.77 with 2% of answers at 97% or more; people give 0.82 and 8%. Within its range it is close (it underpredicts weak-evidence updates by about 0.01–0.03 in both studies).
+- **The full-range fit is not usable as a population.** M4 is still best, but the spread of logit λ goes to the search bound (5.00) and the spread of log α nearly to its bound (0.05). It gets the mean at S = 3.00 right (0.84) but expects 25% of answers at 97% or more.
+- So neither fit says what happens at the strength of the 97% items (S = 3.48, beyond all data here). The designs are still generated from the capped fit; their numbers are unchanged.
+
+**Restated** (in `summary.md`, "What this shows"):
+- Items capped at 80% give α a reliability of 0.81 inside the fitted range. The simulation no longer says whether 97% items are worse or better.
+- γ: the 2–98% figure is outside the data, so the simulation does not say whether extreme priors help.
+- The least-squares β tracks α on items inside the range (0.84 with true α, 0.32 with true λ); the 0.62/0.60 on the 97% test is an extrapolation.
+- Fixing γ at 1 compares two simulated populations, not two scores; the change in α's reliability is −0.03 to 0.09 across designs.
+- λ is hard to measure per person in the Study 1a population; in the Study 1b population the designs chosen for λ reach 0.60–0.75.
+
+**What it suggests, not decided.** The strong-end misfit in both directions, and the weak-evidence underprediction, are the strength-insensitive pattern the plan's M5/M6 model. A design that has to rank strong against moderate items needs that model in the simulation, or pilot data at those strengths.

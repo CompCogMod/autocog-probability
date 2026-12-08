@@ -6,10 +6,10 @@ Answers Derek Powell's review of evid-reasoning PR 29 (7 December 2026): items s
 
 1. **Without a lapse, most of the measured conservatism in these two studies moves into distortion.** With a weight on evidence alone (M2), the median person's α is 0.67 in Study 1a and 0.71 in Study 1b. The best model in each adds distortion (and, in 1b, a weight on the prior), and there the median α is 1.32 (1a) and 1.12 (1b), with median λ of 0.61 and 0.79. The best models win by 156 and 1216 AIC over M2. In Study 1a, where every prior is 50%, this may instead be strength-insensitive updating, which this model cannot represent (see the fits).
 2. **The fitted noise is still too small.** People simulated from the fits give split-half reliability of α of 0.64 against 0.55 observed (Augenblick 1a) and 0.79 against 0.63 observed (Augenblick 1b). Every design is scored with φ scaled down until the two match (× 0.64 in 1a, 0.24 in 1b).
-3. **Strong items are not needed for α, and 97% items are worse.** In the worse population, α's reliability is 0.65 for the earlier 97%-only test, 0.78 for the current pilot list, and 0.81 for items capped at 80% (S ≤ 1.39) chosen for α. The selection still takes the strongest evidence allowed: it rarely picks sources right less than 75 times in 100, so evidence below S = 0.6 would have to be added by rule if the strength-dependent form is to be tested.
-4. **α and λ cannot both be measured well per person in 30 items.** Chosen for α alone, λ's reliability is 0.17; chosen for both, α 0.72 and λ 0.37. λ is hardest in the Study 1a population, where people differ little in it. In each person's posterior α and λ correlate −0.39.
-5. **The prior weight is barely measurable, and extreme priors hardly help.** γ's reliability is 0.37 for a test chosen for all three parameters with priors of 10–90%, and 0.39 with priors of 2–98% allowed. Taking the stated prior as exact (and simulating people that way) raises α's reliability by up to 0.09 (median 0.07 across designs).
-6. **The earlier least-squares β measured distortion almost as much as conservatism on strong items.** On the 97%-only test it correlates 0.62 with a simulated person's true α and 0.60 with their true λ; on the items capped at 80% chosen for α, 0.84 and 0.32.
+3. **Within the fitted range, items capped at 80% measure α well; what the simulation says about 97% items is not usable.** In the worse population, α's reliability is 0.81 for items capped at 80% (S ≤ 1.39) chosen for α, against 0.78 for the current pilot list and 0.65 for the earlier 97%-only test. The last two rest on the model beyond S = 1.75, and the model does not hold there: at Study 1a's strongest evidence (S = 3.00), predicted from each person's weaker trials, the fit expects a mean report of 0.77 with 2% of answers at 97% or more; people give 0.82 and 8%. Fitted to Study 1a's full range instead, the best model (evidence weight + distortion (M4)) gets the mean right (0.84) but expects 25% of answers at 97% or more, and puts a spread at the bound of the search, so it cannot stand in as a population either. So these results neither show that 97% items are worse nor that they are better. The selection still takes the strongest evidence allowed: it rarely picks sources right less than 75 times in 100, so evidence below S = 0.6 would have to be added by rule if the strength-dependent form is to be tested.
+4. **α and λ cannot both be measured well per person in 30 items in the Study 1a population.** Chosen for α alone, λ's reliability is 0.17; chosen for both, α 0.72 and λ 0.37. λ is hardest there because people in Study 1a differ little in it; in the Study 1b population the designs chosen for λ reach 0.60–0.75. In each person's posterior α and λ correlate −0.39.
+5. **The prior weight is barely measurable, and the data cannot say whether extreme priors help.** γ's reliability is 0.37 for a test chosen for all three parameters with priors of 10–90%, and 0.39 with priors of 2–98% allowed. γ is fitted only from Study 1b's priors of 25%, 33% and 50%, so the second figure rests on the model far outside its data. If people's prior weight really is 1 and the score assumes it (a different simulated population, not a different score for the same people), α's reliability changes by −0.03 to 0.09 across designs.
+6. **On items inside the fitted range, the earlier least-squares β tracks α; on strong items the model says it tracks λ, but that reading is an extrapolation.** On the items capped at 80% chosen for α, it correlates 0.84 with a simulated person's true α and 0.32 with their true λ. On the 97%-only test the figures are 0.62 and 0.60, from simulated answers at S = 3.48, beyond any fitted data and where neither fit matches the reports (point 3).
 
 ## Model
 
@@ -47,7 +47,7 @@ Strength in this file is S = |log likelihood ratio|. One signal from a source ri
 | correlations between a person's parameters | 0 | assumed; not estimated |
 | noise calibration | φ × 0.64 (Augenblick 1a), 0.24 (Augenblick 1b) | the scale at which people simulated from the fit match the dataset's observed split-half reliability of α (section below); no other calibration |
 
-Data: Augenblick, Lazarus & Thaler (2025) Study 1a (one-card questions, symmetric and asymmetric decks; prior always 50%) and Study 1b (priors 25%, 33%, 50%), trials with S ≤ 1.75 (Study 1b's strongest). These are the stated-prior datasets the project kept and has not stopped: Enke & Graeber and Hill were stopped on 7 December, and Buser, Dickinson and Powell use the person's own previous report as the prior, which under this model is itself distorted. Two datasets from one paper is a narrow base.
+Data: Augenblick, Lazarus & Thaler (2025) Study 1a (one-card questions, symmetric and asymmetric decks; prior always 50%) and Study 1b (priors 25%, 33%, 50%), trials with S ≤ 1.75 (Study 1b's strongest; Study 1a's one-card questions reach 3.00, fitted separately below). These are the stated-prior datasets the project kept and has not stopped: Enke & Graeber and Hill were stopped on 7 December, and Buser, Dickinson and Powell use the person's own previous report as the prior, which under this model is itself distorted. Two datasets from one paper is a narrow base.
 
 ## Which model the data support, with no lapse
 
@@ -67,6 +67,46 @@ Per-person parameters marginalised on a grid; AIC counts the population paramete
 | Augenblick 1b | Bayes (M1) | 500 | 7500 | 2936 | 9.1 |  |  |  |
 
 Study 1a's distortion-only fit (M3) put the spread of logit λ at its upper bound, a sign that a normal spread does not describe it; it is not used. In Study 1a every prior is 50%, so α and λ are told apart only by how the update changes with strength. α above 1 with λ near 0.6 is also how this model represents strength-insensitive updating (over-reaction to weak evidence, under-reaction to strong), which the plan's M5/M6 model directly and this simulation does not include.
+
+## Does the fit hold at strong evidence?
+
+Added after the design review of 7 December, which noted that the verdicts on strong items rested on the model beyond the range it was fitted to (S ≤ 1.75). Study 1a's one-card questions reach S = 3.00, so the same models were also fitted to its full range:
+
+| model (Study 1a, full range) | people | trials | ΔAIC | φ | α median (SD log) | λ median (SD logit) |
+|---|---|---|---|---|---|---|
+| evidence weight + distortion (M4) | 552 | 6624 | 0 | 9.4 | 0.90 (0.05) | 0.87 (5.00) |
+| distortion (M3) | 552 | 6624 | 37 | 9.4 |  | 0.77 (2.07) |
+| evidence weight (M2) | 552 | 6624 | 226 | 9.3 | 0.60 (0.47) |  |
+| Bayes (M1) | 552 | 6624 | 2164 | 7.7 |  |  |
+
+Spreads at or near the bounds of the search, a sign that a normal spread does not describe the people:
+
+- evidence weight + distortion (M4): SD of log α 0.05, SD of logit λ 5.00 (search bounds 0.03 and 5.00).
+
+Reports by evidence strength, folded so the evidence points toward H. Predicted: each trial's expectation under its person's posterior at the fitted noise. For the capped fit, trials stronger than 1.75 are predicted from each person's weaker trials alone (out of sample). No dataset here reaches the 97% items (S = 3.48).
+
+| fit | dataset | S | in the fit | trials | mean report: observed | predicted | reports of 97% or more: observed | predicted |
+|---|---|---|---|---|---|---|---|---|
+| S ≤ 1.75 (generates the designs) | Augenblick 1a | 0.00–0.25 | yes | 1717 | 0.544 | 0.532 | 0.3% | 0.0% |
+| S ≤ 1.75 (generates the designs) | Augenblick 1a | 0.27–0.50 | yes | 2147 | 0.605 | 0.591 | 0.1% | 0.0% |
+| S ≤ 1.75 (generates the designs) | Augenblick 1a | 0.75–1.02 | yes | 1106 | 0.651 | 0.670 | 0.2% | 0.3% |
+| S ≤ 1.75 (generates the designs) | Augenblick 1a | 1.25–1.51 | yes | 537 | 0.719 | 0.709 | 0.2% | 0.7% |
+| S ≤ 1.75 (generates the designs) | Augenblick 1a | 1.75–1.75 | yes | 271 | 0.754 | 0.739 | 1.5% | 1.1% |
+| S ≤ 1.75 (generates the designs) | Augenblick 1a | 2.00–2.00 | no | 263 | 0.786 | 0.751 | 2.7% | 1.3% |
+| S ≤ 1.75 (generates the designs) | Augenblick 1a | 2.48–2.50 | no | 288 | 0.815 | 0.764 | 5.9% | 1.6% |
+| S ≤ 1.75 (generates the designs) | Augenblick 1a | 3.00–3.00 | no | 295 | 0.816 | 0.766 | 7.8% | 1.7% |
+| S ≤ 1.75 (generates the designs) | Augenblick 1b | 0.05–0.20 | yes | 2988 | 0.551 | 0.531 | 0.5% | 0.3% |
+| S ≤ 1.75 (generates the designs) | Augenblick 1b | 0.50–0.50 | yes | 1485 | 0.623 | 0.597 | 0.7% | 0.7% |
+| S ≤ 1.75 (generates the designs) | Augenblick 1b | 1.25–1.25 | yes | 1534 | 0.711 | 0.708 | 1.1% | 3.2% |
+| S ≤ 1.75 (generates the designs) | Augenblick 1b | 1.75–1.75 | yes | 1493 | 0.753 | 0.757 | 1.6% | 5.3% |
+| full range (evidence weight + distortion (M4)) | Augenblick 1a | 0.00–0.25 | yes | 1717 | 0.544 | 0.523 | 0.3% | 0.0% |
+| full range (evidence weight + distortion (M4)) | Augenblick 1a | 0.27–0.50 | yes | 2147 | 0.605 | 0.572 | 0.1% | 0.0% |
+| full range (evidence weight + distortion (M4)) | Augenblick 1a | 0.75–1.02 | yes | 1106 | 0.651 | 0.661 | 0.2% | 0.3% |
+| full range (evidence weight + distortion (M4)) | Augenblick 1a | 1.25–1.51 | yes | 537 | 0.719 | 0.718 | 0.2% | 1.5% |
+| full range (evidence weight + distortion (M4)) | Augenblick 1a | 1.75–1.75 | yes | 271 | 0.754 | 0.766 | 1.5% | 4.4% |
+| full range (evidence weight + distortion (M4)) | Augenblick 1a | 2.00–2.00 | yes | 263 | 0.786 | 0.792 | 2.7% | 7.9% |
+| full range (evidence weight + distortion (M4)) | Augenblick 1a | 2.48–2.50 | yes | 288 | 0.815 | 0.825 | 5.9% | 16.7% |
+| full range (evidence weight + distortion (M4)) | Augenblick 1a | 3.00–3.00 | yes | 295 | 0.816 | 0.839 | 7.8% | 24.8% |
 
 ## Is the fitted model as noisy as people are?
 

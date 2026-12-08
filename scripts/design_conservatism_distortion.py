@@ -13,8 +13,11 @@ theta = (log alpha, log gamma, logit lam) ~ N(m, diag(tau^2)); phi is one value 
 
 Steps:
 1. Fit the model and its sub-models to the stated-prior datasets the project kept: Augenblick et al. (2025)
-   Study 1a (one-card questions) and Study 1b, trials with |log LR| <= 1.75. Population values come from the
-   marginal likelihood on a grid over each person's parameters (empirical Bayes).
+   Study 1a (one-card questions) and Study 1b, trials with |log LR| <= 1.75 (the range both studies cover).
+   Population values come from the marginal likelihood on a grid over each person's parameters (empirical
+   Bayes). The same models are also fitted to Study 1a's full range (up to 3), and both fits are checked
+   against the reports at each strength, including the capped fit's predictions for the stronger trials it
+   did not see (the design review of 7 December).
 2. Check the fitted model against each dataset's observed split-half reliability of alpha (replaces the
    calibration factor k of the earlier analysis).
 3. Choose 30-item tests greedily from candidate grids (Fisher information, averaged over people drawn from
@@ -38,6 +41,7 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 from scipy.special import expit, gammaln, logit, logsumexp, polygamma
+from scipy.stats import beta as beta_dist
 from scipy.stats import norm, spearmanr
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,9 +57,9 @@ ROBUST_TEST = ROOT / "results" / "probability_updating" / "beta_test" / "selecte
 Y_CLIP = 0.005
 MU_CLIP = 1e-4
 PRIOR_CLIP = 1e-6
-MAX_S = 1.75          # strongest evidence used in the fits (Study 1b's maximum)
 N_TRIALS = 30
 MAX_REPEATS = 2
+DESIGN_MAX_S = 1.75   # evidence range of the fits that generate the designs' people (Study 1b's maximum)
 
 NAMES = ("alpha", "gamma", "lam")
 SYMBOL = {"alpha": "α (evidence)", "gamma": "γ (prior)", "lam": "λ (distortion)"}
@@ -194,11 +198,13 @@ def fit_population(data, free, sizes=COARSE):
     return {"phi": phi, "m": m, "tau": tau, "logml": -best.fun, "k": 1 + 2 * len(grid.free)}
 
 
-def source_trials():
+def source_trials(max_s=None):
     t = load_trials(COMBINED, datasets=["augenblick2025"])
     one_card = (t["group"] == "augenblick2025/1a") & t["condition"].isin(["single_symmetric", "single_asymmetric"])
     t = t[one_card | (t["group"] == "augenblick2025/1b")]
-    t = t[t["log_lr"].abs() <= MAX_S + 0.01].copy()
+    if max_s is not None:
+        t = t[t["log_lr"].abs() <= max_s + 0.01]
+    t = t.copy()
     t["source"] = t["group"].map({"augenblick2025/1a": "Augenblick 1a", "augenblick2025/1b": "Augenblick 1b"})
     t["unit"] = t.groupby("source")["subject_id"].transform(lambda s: pd.factorize(s)[0])
     return t
@@ -333,6 +339,56 @@ def evaluate_design(items, pop, n_people, rng, gamma_fixed=False):
     out["ls_beta_vs_lam"] = spearmanr(b_ls, z["lam"])[0]
     out["ls_beta_vs_gamma"] = spearmanr(b_ls, z["gamma"])[0] if not gamma_fixed else np.nan
     return out
+
+
+# --------------------------------------------------------------------------- fit by strength
+
+S_BINS = [-0.01, 0.26, 0.55, 1.1, 1.6, 1.76, 2.1, 2.6, 3.1]  # 1.76 splits the capped range from beyond it
+
+
+def fit_by_strength(t_fit, t_pred, pops, label, chunk=100):
+    """Does the fitted model reproduce the reports at each evidence strength?
+
+    Each person's posterior comes from their trials in t_fit; predictions are for their trials in t_pred, so
+    trials stronger than the fit's range are predicted out of sample. Reports are folded so the evidence points
+    toward H. Each trial's prediction is its person's posterior expectation (fitted noise) of the mean report
+    and of the chance of answering 97% or more.
+    """
+    rows = []
+    for source, df in t_fit.groupby("source"):
+        pop = pops[source]
+        grid = Grid(("alpha", "gamma", "lam") if df["prior"].nunique() > 1 else ("alpha", "lam"), FINE)
+        n = int(df["unit"].max()) + 1
+        data = aggregate(df["prior"].to_numpy(), df["log_lr"].to_numpy(), df["response"].to_numpy(), df["unit"].to_numpy(), n)
+        code = df.drop_duplicates("subject_id").set_index("subject_id")["unit"]
+        d = t_pred[(t_pred["source"] == source) & t_pred["subject_id"].isin(code.index)]
+        unit_of = code.loc[d["subject_id"]].to_numpy()
+        neg = d["log_lr"].to_numpy() < 0
+        prior_f = np.where(neg, 1 - d["prior"].to_numpy(), d["prior"].to_numpy())
+        ell_f = np.abs(d["log_lr"].to_numpy())
+        y_f = np.where(neg, 1 - d["response"].to_numpy(), d["response"].to_numpy())
+        pe = np.column_stack([np.round(prior_f, 9), np.round(ell_f, 9)])
+        items, inv = np.unique(pe, axis=0, return_inverse=True)
+        inv = np.asarray(inv).ravel()
+        v = grid.val
+        mu = report_mean(v["alpha"][:, None], v["gamma"][:, None], v["lam"][:, None], items[None, :, 0], items[None, :, 1])
+        hi = beta_dist.sf(0.965, mu * pop["phi"], (1 - mu) * pop["phi"])
+        lp = grid.log_prior(pop["m"], pop["tau"])
+        pm, ph = np.empty((n, len(items))), np.empty((n, len(items)))
+        for s in range(0, n, chunk):
+            sl = slice(s, s + chunk)
+            sub = Data(data.prior, data.ell, data.cnt[:, sl], data.sly[:, sl], data.sl1y[:, sl])
+            ll = loglik(grid, sub, pop["phi"]) + lp[:, None]
+            w = np.exp(ll - logsumexp(ll, axis=0))
+            pm[sl], ph[sl] = w.T @ mu, w.T @ hi
+        u = unit_of
+        f = pd.DataFrame({"S": ell_f, "obs_mean": y_f, "pred_mean": pm[u, inv], "obs_97": (y_f >= 0.965).astype(float),
+                          "pred_97": ph[u, inv]})
+        f["bin"] = pd.cut(f["S"], S_BINS)
+        for _, g in f.groupby("bin", observed=True):
+            rows.append({"fit": label, "source": source, "within_fit": g["S"].max() <= df["log_lr"].abs().max() + 0.01, "S_low": g["S"].min(), "S_high": g["S"].max(), "trials": len(g),
+                         **{c: g[c].mean() for c in ("obs_mean", "pred_mean", "obs_97", "pred_97")}})
+    return pd.DataFrame(rows)
 
 
 # --------------------------------------------------------------------------- split-half check
@@ -518,7 +574,7 @@ def fmt(x, nd=2):
     return "" if pd.isna(x) else f"{x:.{nd}f}".replace("-", "−")
 
 
-def findings(fits, check, scale, evals):
+def findings(fits, fits_full, by_s, check, scale, evals):
     """The main results, with their numbers read from the tables below."""
     f = fits.set_index(["source", "model"])
     e = evals[(evals["noise"] == "calibrated") & (evals["gamma"] == "estimated")]
@@ -530,10 +586,17 @@ def findings(fits, check, scale, evals):
     three, ext = "selected for all three: ≤ 80%, priors 10–90%", "selected for all three: ≤ 80%, priors 2–98%"
     ex = lambda x: np.exp(x)
     m2 = {s: ex(f.loc[(s, "evidence weight (M2)"), "m_alpha"]) for s in ("Augenblick 1a", "Augenblick 1b")}
-    best = {"Augenblick 1a": "evidence weight + distortion (M4)", "Augenblick 1b": "evidence + prior weights + distortion"}
+    best = fits.loc[fits.groupby("source")["d_aic"].idxmin()].set_index("source")["model"].to_dict()
     obs = check[check["data"] == "observed"].set_index("source")["split_half_alpha"]
     sim = check[(check["data"] != "observed") & (check["phi_scale"] == 1.0)].set_index("source")["split_half_alpha"]
     gain = (e1.groupby("design")["rel_alpha"].min() - e.groupby("design")["rel_alpha"].min())
+    cap = by_s[by_s["fit"].str.startswith("S ≤") & (by_s["source"] == "Augenblick 1a")]
+    strong = cap.loc[cap["S_low"].idxmax()]
+    best_full = fits_full.loc[fits_full["d_aic"].idxmin()]
+    full = by_s[~by_s["fit"].str.startswith("S ≤") & (by_s["source"] == "Augenblick 1a")]
+    strong_full = full.loc[full["S_low"].idxmax()]
+    lam_designs = [a_lam, "selected for α and λ: ≤ 90%, priors 10–90%", three, ext]
+    lam_1b = e[(e["source"] == "Augenblick 1b") & e["design"].isin(lam_designs)]["rel_lam"]
     return [
         "## What this shows", "",
         "1. **Without a lapse, most of the measured conservatism in these two studies moves into distortion.** With a weight on evidence "
@@ -548,33 +611,56 @@ def findings(fits, check, scale, evals):
         + " and ".join(f"{fmt(sim[s])} against {fmt(obs[s])} observed ({s})" for s in obs.index)
         + ". Every design is scored with φ scaled down until the two match (× "
         + ", ".join(f"{fmt(c)} in {s.split()[-1]}" for s, c in scale.items()) + ").",
-        "3. **Strong items are not needed for α, and 97% items are worse.** In the worse population, α's reliability is "
-        f"{fmt(w(old, 'rel_alpha'))} for the earlier 97%-only test, {fmt(w(pilot, 'rel_alpha'))} for the current pilot list, and "
-        f"{fmt(w(a_only, 'rel_alpha'))} for items capped at 80% (S ≤ 1.39) chosen for α. The selection still takes the strongest "
-        "evidence allowed: it rarely picks sources right less than 75 times in 100, so evidence below S = 0.6 would have to be "
-        "added by rule if the strength-dependent form is to be tested.",
-        "4. **α and λ cannot both be measured well per person in 30 items.** Chosen for α alone, λ's reliability is "
-        f"{fmt(w(a_only, 'rel_lam'))}; chosen for both, α {fmt(w(a_lam, 'rel_alpha'))} and λ {fmt(w(a_lam, 'rel_lam'))}. "
-        "λ is hardest in the Study 1a population, where people differ little in it. In each person's posterior α and λ correlate "
-        f"{fmt(W(a_lam, 'post_corr_alpha_lam'))}.",
-        "5. **The prior weight is barely measurable, and extreme priors hardly help.** γ's reliability is "
+        "3. **Within the fitted range, items capped at 80% measure α well; what the simulation says about 97% items is not usable.** "
+        f"In the worse population, α's reliability is {fmt(w(a_only, 'rel_alpha'))} for items capped at 80% (S ≤ 1.39) chosen for α, "
+        f"against {fmt(w(pilot, 'rel_alpha'))} for the current pilot list and {fmt(w(old, 'rel_alpha'))} for the earlier 97%-only test. "
+        f"The last two rest on the model beyond S = {DESIGN_MAX_S}, and the model does not hold there: at Study 1a's strongest "
+        f"evidence (S = {fmt(strong['S_low'])}), predicted from each person's weaker trials, the fit expects a mean report of "
+        f"{strong['pred_mean']:.2f} with {strong['pred_97']:.0%} of answers at 97% or more; people give {strong['obs_mean']:.2f} and "
+        f"{strong['obs_97']:.0%}. Fitted to Study 1a's full range instead, the best model ({best_full['model']}) gets the mean right "
+        f"({strong_full['pred_mean']:.2f}) but expects {strong_full['pred_97']:.0%} of answers at 97% or more, and puts a spread at the "
+        "bound of the search, so it cannot stand in as a population either. So these results neither show that 97% items are worse nor "
+        "that they are better. "
+        "The selection still takes the strongest evidence allowed: it rarely picks sources right less than 75 times in 100, so evidence "
+        "below S = 0.6 would have to be added by rule if the strength-dependent form is to be tested.",
+        "4. **α and λ cannot both be measured well per person in 30 items in the Study 1a population.** Chosen for α alone, λ's "
+        f"reliability is {fmt(w(a_only, 'rel_lam'))}; chosen for both, α {fmt(w(a_lam, 'rel_alpha'))} and λ {fmt(w(a_lam, 'rel_lam'))}. "
+        "λ is hardest there because people in Study 1a differ little in it; in the Study 1b population the designs chosen for λ reach "
+        f"{fmt(lam_1b.min())}–{fmt(lam_1b.max())}. In each person's posterior α and λ correlate {fmt(W(a_lam, 'post_corr_alpha_lam'))}.",
+        "5. **The prior weight is barely measurable, and the data cannot say whether extreme priors help.** γ's reliability is "
         f"{fmt(w(three, 'rel_gamma'))} for a test chosen for all three parameters with priors of 10–90%, and "
-        f"{fmt(w(ext, 'rel_gamma'))} with priors of 2–98% allowed. Taking the stated prior as exact (and simulating people that way) "
-        f"raises α's reliability by up to {fmt(gain.max())} (median {fmt(gain.median())} across designs).",
-        "6. **The earlier least-squares β measured distortion almost as much as conservatism on strong items.** On the 97%-only test it "
-        f"correlates {fmt(w(old, 'ls_beta_vs_alpha'))} with a simulated person's true α and {fmt(W(old, 'ls_beta_vs_lam'))} with "
-        f"their true λ; on the items capped at 80% chosen for α, {fmt(w(a_only, 'ls_beta_vs_alpha'))} and "
-        f"{fmt(W(a_only, 'ls_beta_vs_lam'))}.", "",
+        f"{fmt(w(ext, 'rel_gamma'))} with priors of 2–98% allowed. γ is fitted only from Study 1b's priors of 25%, 33% and 50%, so "
+        "the second figure rests on the model far outside its data. If people's prior weight really is 1 and the score assumes it "
+        f"(a different simulated population, not a different score for the same people), α's reliability changes by "
+        f"{fmt(gain.min())} to {fmt(gain.max())} across designs.",
+        "6. **On items inside the fitted range, the earlier least-squares β tracks α; on strong items the model says it tracks λ, but "
+        "that reading is an extrapolation.** On the items capped at 80% chosen for α, it correlates "
+        f"{fmt(w(a_only, 'ls_beta_vs_alpha'))} with a simulated person's true α and {fmt(W(a_only, 'ls_beta_vs_lam'))} with their "
+        f"true λ. On the 97%-only test the figures are {fmt(w(old, 'ls_beta_vs_alpha'))} and {fmt(W(old, 'ls_beta_vs_lam'))}, from "
+        "simulated answers at S = 3.48, beyond any fitted data and where neither fit matches the reports (point 3).", "",
     ]
 
 
-def write_markdown(fits, pops, check, scale, designs, evals, path):
+def _full_range_note(fits_full):
+    """Flag spreads that the full-range fit pushed to the bounds of the search (0.03 and 5)."""
+    out = []
+    for r in fits_full.itertuples():
+        hit = [f"SD of {'log α' if n == 'alpha' else 'logit λ'} {getattr(r, f'tau_{n}'):.2f}" for n in ("alpha", "lam")
+               if not pd.isna(getattr(r, f"tau_{n}")) and (getattr(r, f"tau_{n}") > 4.9 or getattr(r, f"tau_{n}") < 0.06)]
+        if hit:
+            out.append(f"- {r.model}: " + ", ".join(hit) + " (search bounds 0.03 and 5.00).")
+    if out:
+        out = ["Spreads at or near the bounds of the search, a sign that a normal spread does not describe the people:", "", *out]
+    return out
+
+
+def write_markdown(fits, fits_full, pops, by_s, check, scale, designs, evals, path):
     L = ["# A test that separates conservatism from distortion: design simulation", "",
          "Answers Derek Powell's review of evid-reasoning PR 29 (7 December 2026): items selected with a generating model that "
          "has a weight on evidence (α), a weight on the prior (γ) and a distortion of the report (λ), with no lapse or shortcut "
          "component, and per-person recovery and trade-offs reported for each design. Script: "
          "`scripts/design_conservatism_distortion.py`; tests: `tests/test_conservatism_distortion.py`.", "",
-         *findings(fits, check, scale, evals),
+         *findings(fits, fits_full, by_s, check, scale, evals),
          "## Model", "",
          "Symbols as in the analysis plan (`docs/conservatism-v-distortion-analysis-plan.md` §3.1 in evid-reasoning), with γ added:", "",
          "- belief: logit π₁ = γ · logit(prior) + α · ℓ, where ℓ is the signed log likelihood ratio and S = |ℓ|;",
@@ -601,7 +687,7 @@ def write_markdown(fits, pops, check, scale, designs, evals, path):
           + " | the scale at which people simulated from the fit match the dataset's observed split-half reliability of α "
           "(section below); no other calibration |",
           "", "Data: Augenblick, Lazarus & Thaler (2025) Study 1a (one-card questions, symmetric and asymmetric decks; prior always 50%) and Study 1b "
-          f"(priors 25%, 33%, 50%), trials with S ≤ {MAX_S} (Study 1b's strongest). These are the stated-prior datasets the project kept and has not "
+          f"(priors 25%, 33%, 50%), trials with S ≤ {DESIGN_MAX_S} (Study 1b's strongest; Study 1a's one-card questions reach 3.00, fitted separately below). These are the stated-prior datasets the project kept and has not "
           "stopped: Enke & Graeber and Hill were stopped on 7 December, and Buser, Dickinson and Powell use the person's own previous report as the "
           "prior, which under this model is itself distorted. Two datasets from one paper is a narrow base.", "",
           "## Which model the data support, with no lapse", "",
@@ -616,6 +702,23 @@ def write_markdown(fits, pops, check, scale, designs, evals, path):
           "describe it; it is not used. In Study 1a every prior is 50%, so α and λ are told apart only by how the update changes with "
           "strength. α above 1 with λ near 0.6 is also how this model represents strength-insensitive updating (over-reaction to weak "
           "evidence, under-reaction to strong), which the plan's M5/M6 model directly and this simulation does not include.",
+          "", "## Does the fit hold at strong evidence?", "",
+          "Added after the design review of 7 December, which noted that the verdicts on strong items rested on the model beyond the "
+          f"range it was fitted to (S ≤ {DESIGN_MAX_S}). Study 1a's one-card questions reach S = 3.00, so the same models were also fitted to "
+          "its full range:", "",
+          "| model (Study 1a, full range) | people | trials | ΔAIC | φ | α median (SD log) | λ median (SD logit) |", "|---|---|---|---|---|---|---|",
+          *[f"| {r.model} | {r.n_people} | {r.n_trials} | {r.d_aic:.0f} | {r.phi:.1f} | "
+            + ("" if pd.isna(r.m_alpha) else f"{np.exp(r.m_alpha):.2f} ({r.tau_alpha:.2f})") + " | "
+            + ("" if pd.isna(r.m_lam) else f"{expit(r.m_lam):.2f} ({r.tau_lam:.2f})") + " |"
+            for r in fits_full.sort_values("d_aic").itertuples()],
+          "", *_full_range_note(fits_full), "",
+          "Reports by evidence strength, folded so the evidence points toward H. Predicted: each trial's expectation under its person's "
+          "posterior at the fitted noise. For the capped fit, trials stronger than 1.75 are predicted from each person's weaker trials "
+          "alone (out of sample). No dataset here reaches the 97% items (S = 3.48).", "",
+          "| fit | dataset | S | in the fit | trials | mean report: observed | predicted | reports of 97% or more: observed | predicted |",
+          "|---|---|---|---|---|---|---|---|---|",
+          *[f"| {r.fit} | {r.source} | {r.S_low:.2f}–{r.S_high:.2f} | {'yes' if r.within_fit else 'no'} | {r.trials} | {r.obs_mean:.3f} | "
+            f"{r.pred_mean:.3f} | {r.obs_97:.1%} | {r.pred_97:.1%} |" for r in by_s.itertuples()],
           "", "## Is the fitted model as noisy as people are?", "",
           "Split-half reliability of each person's α (posterior mean, Spearman–Brown, median of 10 random splits) in the real data and in "
           "people simulated from the fit on the same trials. If the fit understated the noise, the simulated value would be higher.", "",
@@ -691,19 +794,33 @@ def main():
         dz = pd.read_csv(OUT / "designs.csv")
         designs = {n: d.drop(columns="design").reset_index(drop=True) for n, d in dz.groupby("design", sort=False)}
         scale = pd.read_csv(OUT / "phi_scale.csv", index_col="source")["phi_scale"].to_dict()
-        write_markdown(fits, populations(fits), pd.read_csv(OUT / "split_half_check.csv"), scale, designs,
+        write_markdown(fits, pd.read_csv(OUT / "population_fits_full_range.csv"), populations(fits), pd.read_csv(OUT / "fit_by_strength.csv"), pd.read_csv(OUT / "split_half_check.csv"), scale, designs,
                        pd.read_csv(OUT / "design_reliability.csv"), OUT / "summary.md")
         return
     rng = np.random.default_rng(args.seed)
 
-    t = source_trials()
+    t = source_trials(DESIGN_MAX_S)
+    t_full = source_trials()
+    cols = ["source", "model", "d_aic", "phi", "m_alpha", "tau_alpha", "m_gamma", "tau_gamma", "m_lam", "tau_lam", "seconds"]
     with ProcessPoolExecutor(args.workers) as pool:
         t0 = time.time()
         fits = fits_frame(fit_all(t, pool))
         fits.to_csv(OUT / "population_fits.csv", index=False)
-        print(fits[["source", "model", "d_aic", "phi", "m_alpha", "tau_alpha", "m_gamma", "tau_gamma", "m_lam", "tau_lam",
-                    "seconds"]].round(3).to_string(), f"\n[{time.time() - t0:.0f}s]", flush=True)
+        print(fits[cols].round(3).to_string(), f"\n[{time.time() - t0:.0f}s]", flush=True)
         pops = populations(fits)
+        # Study 1a over its full range (Study 1b has nothing above the cap)
+        fits_full = fits_frame(fit_all(t_full[t_full["source"] == "Augenblick 1a"], pool))
+        fits_full.to_csv(OUT / "population_fits_full_range.csv", index=False)
+        print(fits_full[cols].round(3).to_string(), flush=True)
+        best_full = fits_full.loc[fits_full["d_aic"].idxmin()]
+        pop_full = {"Augenblick 1a": {"m": {n: best_full[f"m_{n}"] if not np.isnan(best_full[f"m_{n}"]) else 0.0 for n in NAMES},
+                                      "tau": {n: best_full[f"tau_{n}"] if not np.isnan(best_full[f"tau_{n}"]) else 1.0 for n in NAMES},
+                                      "phi": best_full["phi"]}}
+        by_s = pd.concat([fit_by_strength(t, t_full, pops, f"S ≤ {DESIGN_MAX_S} (generates the designs)"),
+                          fit_by_strength(t_full[t_full["source"] == "Augenblick 1a"], t_full, pop_full,
+                                          f"full range ({best_full['model']})")], ignore_index=True)
+        by_s.to_csv(OUT / "fit_by_strength.csv", index=False)
+        print(by_s.round(3).to_string(), flush=True)
 
         check, scale = split_half_check(t, pops, rng)
         check.to_csv(OUT / "split_half_check.csv", index=False)
@@ -726,7 +843,7 @@ def main():
                         jobs.append((name, items, source, p, args.people, seed, gamma_fixed, noise))
         evals = pd.DataFrame(pool.map(_eval_job, jobs))
     evals.to_csv(OUT / "design_reliability.csv", index=False)
-    write_markdown(fits, pops, check, scale, designs, evals, OUT / "summary.md")
+    write_markdown(fits, fits_full, pops, by_s, check, scale, designs, evals, OUT / "summary.md")
     print("wrote", OUT / "summary.md")
 
 
