@@ -1,0 +1,49 @@
+generating,rep,variant,items,d_aic,lam_median,tau_lam
+Bayes (M1),0,"whole percent, clipped to [0.5%, 99.5%]",30,-237.64158708502873,0.9754862657745821,0.038464198263959574
+Bayes (M1),0,"not rounded (clipped to [10⁻⁶, 1 − 10⁻⁶])",30,0.6982706637318188,0.9990888695553768,0.9920747548426248
+Bayes (M1),0,"whole percent, items at 5% and 95% priors dropped",18,0.6191110515046603,0.9920173002628002,0.07401775669674236
+Bayes (M1),0,"whole percent, reports within 2 points of 0 or 100 censored",30,7.8859417838439185,0.9990889349822717,0.9962990188508251
+Bayes (M1),1,"whole percent, clipped to [0.5%, 99.5%]",30,-285.74339816431893,0.9744277144806202,0.03486839549825883
+Bayes (M1),1,"not rounded (clipped to [10⁻⁶, 1 − 10⁻⁶])",30,-11.53950859294855,0.994915575578124,0.04228396982731914
+Bayes (M1),1,"whole percent, items at 5% and 95% priors dropped",18,-8.267453483860663,0.9844956497729703,0.07028116651235543
+Bayes (M1),1,"whole percent, reports within 2 points of 0 or 100 censored",30,0.5159088532727765,0.9989546439612318,1.174123171540225
+Bayes (M1),2,"whole percent, clipped to [0.5%, 99.5%]",30,-199.46945027986658,0.9787024128649887,0.06714217509001282
+Bayes (M1),2,"not rounded (clipped to [10⁻⁶, 1 − 10⁻⁶])",30,-3.3272871492845297,0.9965574285483395,0.05663132049998483
+Bayes (M1),2,"whole percent, items at 5% and 95% priors dropped",18,4.562493186830579,0.9990889360502476,0.9909394973424528
+Bayes (M1),2,"whole percent, reports within 2 points of 0 or 100 censored",30,7.2614493716355355,0.9990889374714647,0.9961627767849611
+Bayes (M1),3,"whole percent, clipped to [0.5%, 99.5%]",30,-239.7372127953313,0.9752614093531068,0.03818213292479762
+Bayes (M1),3,"not rounded (clipped to [10⁻⁶, 1 − 10⁻⁶])",30,-4.221399924837897,0.996241088718743,0.033715598624909526
+Bayes (M1),3,"whole percent, items at 5% and 95% priors dropped",18,-1.0041214251323254,0.994068038114738,1.000042157922206
+Bayes (M1),3,"whole percent, reports within 2 points of 0 or 100 censored",30,8.924626788666501,0.9990889397042283,0.9957000752051026
+evidence weight (M2),0,"whole percent, clipped to [0.5%, 99.5%]",30,-148.2123916978162,0.9796410149661798,0.06671254218618201
+evidence weight (M2),0,"not rounded (clipped to [10⁻⁶, 1 − 10⁻⁶])",30,1.3802636543150584,0.9990889388445576,0.9908110110771436
+evidence weight (M2),0,"whole percent, items at 5% and 95% priors dropped",18,2.050247706763912,0.9923612961327672,0.07761604171489218
+evidence weight (M2),0,"whole percent, reports within 2 points of 0 or 100 censored",30,10.738984022922523,0.9990888796042561,0.9966424479937133
+evidence weight (M2),1,"whole percent, clipped to [0.5%, 99.5%]",30,-191.13608387697786,0.978236728335069,0.06689407615506898
+evidence weight (M2),1,"not rounded (clipped to [10⁻⁶, 1 − 10⁻⁶])",30,-11.555585994508874,0.9954184251443011,0.03678251458676682
+evidence weight (M2),1,"whole percent, items at 5% and 95% priors dropped",18,-7.084883256121429,0.9846014495965744,0.07647781985570334
+evidence weight (M2),1,"whole percent, reports within 2 points of 0 or 100 censored",30,8.320251681694572,0.9990889259067991,0.9950554741762362
+evidence weight (M2),2,"whole percent, clipped to [0.5%, 99.5%]",30,-222.07593119224475,0.9769856728967813,0.03420188714534411
+evidence weight (M2),2,"not rounded (clipped to [10⁻⁶, 1 − 10⁻⁶])",30,-18.52022731060788,0.9944847505127263,0.07729254193540808
+evidence weight (M2),2,"whole percent, items at 5% and 95% priors dropped",18,-14.656891365391857,0.9792713984754725,0.08202577579525991
+evidence weight (M2),2,"whole percent, reports within 2 points of 0 or 100 censored",30,5.150243921943911,0.999088907050866,0.9951060317276144
+evidence weight (M2),3,"whole percent, clipped to [0.5%, 99.5%]",30,-147.56820091181362,0.9791964037084749,0.06961925954444004
+evidence weight (M2),3,"not rounded (clipped to [10⁻⁶, 1 − 10⁻⁶])",30,0.4034969857748365,0.9990885996786053,0.9915419658360691
+evidence weight (M2),3,"whole percent, items at 5% and 95% priors dropped",18,1.7978203025968469,0.9921178137061502,0.0724358490628833
+evidence weight (M2),3,"whole percent, reports within 2 points of 0 or 100 censored",30,4.913583747795201,0.9990888983375246,0.05461680019223403
+strength-dependent (M5),0,"whole percent, clipped to [0.5%, 99.5%]",30,-224.56382213025609,0.9752296348638403,0.03826711219559265
+strength-dependent (M5),0,"not rounded (clipped to [10⁻⁶, 1 − 10⁻⁶])",30,-13.360199362570711,0.9944342112376815,0.07189880903442963
+strength-dependent (M5),0,"whole percent, items at 5% and 95% priors dropped",18,-2.133399009745517,0.9868698802505289,0.06225309854095086
+strength-dependent (M5),0,"whole percent, reports within 2 points of 0 or 100 censored",30,3.652670829896124,0.9990889291256876,0.9881315786592977
+strength-dependent (M5),1,"whole percent, clipped to [0.5%, 99.5%]",30,-205.04897347122278,0.9739001840558535,0.03487050643306737
+strength-dependent (M5),1,"not rounded (clipped to [10⁻⁶, 1 − 10⁻⁶])",30,-9.625541108638572,0.9951738511626605,0.06642685278401567
+strength-dependent (M5),1,"whole percent, items at 5% and 95% priors dropped",18,-1.258817841675409,0.9884173614604213,0.08964256136409982
+strength-dependent (M5),1,"whole percent, reports within 2 points of 0 or 100 censored",30,3.712566229386539,0.9990879228565369,0.5400214039212183
+strength-dependent (M5),2,"whole percent, clipped to [0.5%, 99.5%]",30,-193.95838815470051,0.97454957680779,0.03711155433955362
+strength-dependent (M5),2,"not rounded (clipped to [10⁻⁶, 1 − 10⁻⁶])",30,-10.002756103996944,0.9951058174377772,0.04288064144020799
+strength-dependent (M5),2,"whole percent, items at 5% and 95% priors dropped",18,-1.7120074168260544,0.9886151827633465,0.09072408483802387
+strength-dependent (M5),2,"whole percent, reports within 2 points of 0 or 100 censored",30,4.774278886991851,0.9989488992710185,0.21350767359739897
+strength-dependent (M5),3,"whole percent, clipped to [0.5%, 99.5%]",30,-220.2867728974761,0.9747464272679792,0.040541533876355715
+strength-dependent (M5),3,"not rounded (clipped to [10⁻⁶, 1 − 10⁻⁶])",30,-10.093555107141583,0.9951591715714047,0.06091401383194495
+strength-dependent (M5),3,"whole percent, items at 5% and 95% priors dropped",18,-12.865851222789388,0.9783704999055713,0.09601295054419508
+strength-dependent (M5),3,"whole percent, reports within 2 points of 0 or 100 censored",30,4.03715747041133,0.9990605866216008,0.09637132113514559

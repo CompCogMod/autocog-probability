@@ -1058,3 +1058,34 @@ Treating the base rate as answered rather than latent gives almost the same reli
 **Restated** (`summary.md`, point 4): the simulation does not show that the test needs 95–97% items for λ or β. The conclusion for k stands: the 97%-only test is already the worst for k, and would only fall further if strong items carry less information than the model gives them.
 
 **What it suggests, not decided.** A response model whose noise near the ends of the scale matches people (for example, noise that does not shrink toward the bounds), or pilot data at 95–97%, before the item list is fixed for λ and β.
+
+### 2026-12-09 — Can M1–M6 be recovered, and under what response noise?
+
+**Why.** Derek's reviews of PR 29 object to the 97% items, and George agrees. Before arguing over which strong items λ and β need, check whether the plan's six models can be told apart at all on a design built to plan §3.4 without them: priors 5–95% including 50%, strengths 0–1.6, uninformative evidence at every prior, 30 items. Exploratory: plan §7 leaves the conditions of the plan's design simulation to Derek.
+
+**What.** `scripts/recover_conservatism_models.py`. People drawn from the Study 1b full-range fits of M1–M6 (200 per dataset, 6 replications), the same people under every noise condition. Four noise types at three levels set by the SD of a report whose mean is 50% (0.09, 0.135, 0.20): Beta; logit-normal; logit-normal with σ rising as S^0.25; Beta with 3% random reports and rounding to 1/5/10 points (shares from Study 1b). Every dataset is fitted with all six models under the matching noise family and under Beta (3,888 fits, about 3 hours on 12 workers). A follow-up check (`--ends`) refits M1, M2 and M5 data with and without λ under three ways of handling the reports. Output: `results/probability_updating/model_recovery/` (`recovery.csv`, `ends_check.csv`, `summary.md`).
+
+**Found.**
+- **The ends of the scale make λ look present when it is not.** With the right noise family, data from the models without distortion (M1, M2, M5) go to the same model with λ in 94% of datasets, with fitted λ ≈ 0.975 and a lead of roughly 170–240 AIC points under Beta. Without whole-percent rounding the lead falls to 4–10 points; keeping whole percents but dropping the 5% and 95% priors, it falls to 0–3. The cause is that Bayesian answers near 1% and 99% at the extreme priors cannot be reported in whole percents, and the clip to [0.5%, 99.5%] puts them at the boundary. The design has no 97% items; the extreme priors are enough.
+- **The update rule (Bayes / k / k and β) is recovered** once each model is paired with its λ version: 95% with the matching noise family, 97% for rounded Beta noise with random reports. Fitting Beta to logit-normal data drops it to 49%, and when the noise rises with strength the Beta fit calls 99% of datasets M6.
+- **Per person:** r² 0.68–0.93 for k, 0.67–0.96 for λ, 0.11–0.50 for β (matched fits, by noise type and level).
+- **Population medians are recovered everywhere.** The SD of logit λ is underestimated by the Beta fit as noise rises (1.44 true; 1.29, 1.11, 0.79), but not by the logit-normal fit to logit-normal data (1.40, 1.41, 1.36).
+
+**Not checked.** Whether the λ estimates from the Study 1b fits (same clipping) carry some of this artifact.
+
+**What it suggests, not decided.** A likelihood that treats each report as the interval it was rounded from, censored at 0 and 100, before any model comparison that includes λ. Or keep every item's Bayesian answer within about 5–95%. Then rerun this recovery. The noise family matters more than its level: a wrong one is what turns the update-rule comparison over.
+
+### 2026-12-10 — M1–M6 recovery with the ends of the scale censored
+
+**Why.** The previous entry traced the false λ to whole-percent answers at the 5% and 95% priors, clipped to [0.5%, 99.5%] before a density fit. George asked for a likelihood that censors the ends and a rerun.
+
+**What.** In `recover_conservatism_models.py`, a report within 2 points of 0 or 100 now counts as the probability of the interval it was rounded from ([r − 0.5, r + 0.5]%, with [0, 0.5]% and [99.5, 100]% at the ends); other reports count by their density. Same design, people, noise conditions and 3,888 fits as before (about 8 hours on 12 workers; the interval probabilities make each fit about 2.4 times slower). The first run is kept as `recovery_clipped.csv`. Figures: `model_choice.png`, `parameter_recovery.png` (`scripts/plot_model_recovery.py`, run with `uv run --with matplotlib`).
+
+**Found.**
+- **Censoring removes the false λ.** In the check on the ends, λ now loses by 4–8 AIC points for data without it (fitted λ 0.999), against winning by 170–240 when clipped.
+- **With whole-percent answers and the right noise family, all six models are recovered:** 93% of datasets (M1 91%, M2 96%, M3 85%, M4 89%, M5 94%, M6 100%), against 49% when clipped. The remaining errors add a parameter (M3 → M4, M4 → M6). The worst cell is M3 under rising logit-normal noise at the as-fitted level (50%, going to M4).
+- **Heaped answers bring the false λ back.** With 54% of answers rounded to 5 or 10 points and 3% random answers, fitted as if rounded to the whole percent, data without λ are recovered in 0%, 17% and 83% of datasets at low, as-fitted and high noise.
+- **The wrong noise family still overturns the comparison:** Beta fitted to logit-normal data picks a model with λ in 100% of datasets, and M6 in 99% when the noise rises with strength.
+- **Per person, r² is unchanged** (k 0.68–0.93, λ 0.69–0.96, β 0.11–0.50). **The spread of λ is now recovered under Beta noise** (SD of logit λ 1.40–1.62 against 1.44 true); its shrinkage in the first run was the ends too.
+
+**What it suggests, not decided.** For the plan's model comparison: censor the ends, model heaping (answers as intervals of the width people rounded to), and settle the noise family on pilot data before comparing M1–M6. The λ estimates from the Study 1b fits used the same clipping and should be refitted with censored ends.
