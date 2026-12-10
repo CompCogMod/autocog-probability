@@ -1089,3 +1089,12 @@ Treating the base rate as answered rather than latent gives almost the same reli
 - **Per person, r² is unchanged** (k 0.68–0.93, λ 0.69–0.96, β 0.11–0.50). **The spread of λ is now recovered under Beta noise** (SD of logit λ 1.40–1.62 against 1.44 true); its shrinkage in the first run was the ends too.
 
 **What it suggests, not decided.** For the plan's model comparison: censor the ends, model heaping (answers as intervals of the width people rounded to), and settle the noise family on pilot data before comparing M1–M6. The λ estimates from the Study 1b fits used the same clipping and should be refitted with censored ends.
+
+### 2026-12-10 — Design review: do the recovery rates hold for the plan's model comparison?
+
+**Why.** The design review of the recovery snapshot in evid-reasoning PR 29 (design reviewer on Opus 5.5; Fable credits unavailable), before commit.
+
+**Found and answered.**
+- **The recovery rates are for AIC on the marginal likelihood, and for nested pairs the penalty does the work.** When the smaller model of a nested pair generated the data, the larger model's log marginal likelihood is within about 1 of the smaller one's (median −0.83 to −0.13) and higher in 30–44% of datasets, so the 91–96% recovery of the simpler models comes from AIC's 2 points per parameter. The plan compares models by PSIS-LOO (§3.6), which has no fixed penalty and no rule for a difference near zero. Fixed in the write-up: point 2 now says so, and that only the large margins (the ends of the scale, the wrong noise family) carry over. Left open for George and Derek: whether to rerun some nested-null cells with PSIS-LOO and a stated ELPD/SE rule, and whether the plan needs a tie rule for nested models.
+- **The spread of λ is recovered only with the matching noise family.** Beta fitted to logit-normal data gives an SD of logit λ of 0.86–1.25 against 1.44 true. Fixed in point 6.
+- **Also noticed, corrected here:** the 5–95% priors come from the design-criteria document, not plan §3.4, which asks only for priors away from 50% (point 1 now says so). The 2026-12-09 entry's "Bayesian answers near 1% and 99%" is half right: evidence always points toward the event, so at the 5% prior the Bayesian answers are about 5–21%, and only the noise around them reaches the bottom of the scale; at the 95% prior they reach about 99%. Each cell has 6 replications, so the worst cell's 50% is 3 of 6 datasets (point 2 now says so).

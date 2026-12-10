@@ -409,6 +409,19 @@ def findings(res, ends, res_clipped=None):
     r2 = {n: tr.groupby(["noise", "level"])[f"r2_{n}"].mean() for n in ("alpha", "lam", "beta")}
     m6 = tr[tr["generating"] == "strength-dependent + distortion (M6)"]
     lam_sd = m6.groupby(["noise", "level"])["tau_lam"].mean()
+    m6_beta_ln = res[(res["fitted"] == res["generating"]) & ~res["matched"] & (res["fit_family"] == "Beta")
+                     & (res["generating"] == "strength-dependent + distortion (M6)")]
+    lam_sd_wrong = m6_beta_ln.groupby(["noise", "level"])["tau_lam"].mean()
+    n_rep = res["rep"].nunique()
+    # Nested pairs: when the smaller model generated the data, how much higher is the larger model's log marginal likelihood?
+    key = ["generating", "rep", "noise", "level", "fit_family"]
+    ml = res[res["matched"] & (res["noise"] != WHOLE)].pivot_table(index=key, columns="fitted", values="logml").reset_index()
+    by_short = {SHORT[m]: m for m in PLAN_MODELS}
+    nested = [("M1", "M3"), ("M2", "M4"), ("M5", "M6"), ("M3", "M4"), ("M4", "M6")]
+    d_ml = {f"{a}/{b}": ml.loc[ml["generating"] == by_short[a], by_short[b]] - ml.loc[ml["generating"] == by_short[a], by_short[a]]
+            for a, b in nested}
+    d_med = [v.median() for v in d_ml.values()]
+    d_up = [(v > 0).mean() for v in d_ml.values()]
     true_lam_sd = m6["true_tau_lam"].iloc[0]
     tf = {"alpha": np.exp, "lam": expit, "beta": np.exp}
     med_err = max((tf[n](tr[f"m_{n}"]) - tf[n](tr[f"true_m_{n}"])).abs().groupby([tr["noise"], tr["level"], tr["generating"]]).mean().max()
@@ -435,8 +448,8 @@ def findings(res, ends, res_clipped=None):
             f"(censored) turns it into a loss of {rng_(v_cens)} points, about the 4 that λ's two parameters cost, "
             f"with λ fitted at {lam_e[v_cens]:.3f}. Clipping also shrank the spread of λ under Beta noise (SD of logit λ "
             f"{', '.join(f'{m6c[m6c.level == l].tau_lam.mean():.2f}' for l in LEVELS)} at low, as-fitted and high noise against "
-            f"{true_lam_sd:.2f} true). The design has no 97% items: the 5% and 95% priors plan §3.4 asks for are enough to cause "
-            f"this. The λ estimates from the Study 1b fits used the same clipping and have not been rechecked.",
+            f"{true_lam_sd:.2f} true). The design has no 97% items: the 5% and 95% priors of this design are enough to cause "
+            f"this (plan §3.4 asks only for priors away from 50%; the 5–95% range is from the design-criteria document). The λ estimates from the Study 1b fits used the same clipping and have not been rechecked.",
         ]
     return [
         "## What this shows", "",
@@ -444,11 +457,18 @@ def findings(res, ends, res_clipped=None):
         f"Derek's to set. Unless a point says otherwise, results are from the run with censored ends (`recovery.csv`); the first "
         f"run is `recovery_clipped.csv`.", "",
         *first,
-        f"{len(first) + 1}. **With whole-percent answers, censored ends and the right noise family, all six models are recovered.** "
+        f"{len(first) + 1}. **With whole-percent answers, censored ends and the right noise family, AIC recovers all six models.** "
         f"Over Beta, logit-normal and rising logit-normal noise at all three levels, AIC picks the generating model in "
         f"{share(m_whole['hit'])} of datasets ({hits(m_whole, PLAN_MODELS)}). The worst cell is {SHORT[worst[2]]} under "
-        f"{worst[0]} noise at the {worst[1].replace('as fitted', 'as-fitted')} level ({cell.min():.0%}, going to M4). The errors that remain add a parameter: M3 data go to "
-        f"M4, M4 to M6, M1 to M3.",
+        f"{worst[0]} noise at the {worst[1].replace('as fitted', 'as-fitted')} level ({cell.min():.0%}, {round(cell.min() * n_rep)} of {n_rep} datasets, going to M4; with {n_rep} replications a cell's "
+        f"share moves in steps of {1 / n_rep:.0%}). The errors that remain add a parameter: M3 data go to "
+        f"M4, M4 to M6, M1 to M3. **These shares are for AIC on the marginal likelihood** (people integrated out, 2 points "
+        f"per population parameter), **and for the nested pairs the penalty does most of the work.** When the smaller model "
+        f"of a nested pair ({', '.join(d_ml)}) generated the data, the larger model's log marginal likelihood is a median "
+        f"{min(d_med):.2f} to {max(d_med):.2f} from the smaller one's and higher in {min(d_up):.0%}–{max(d_up):.0%} of datasets. "
+        f"The plan compares models by PSIS-LOO (§3.6), which has no fixed penalty and no stated rule for a difference near "
+        f"zero, so these recoveries of the simpler model do not carry over to it. The results with large margins do: the "
+        f"ends of the scale (point 1) and the wrong noise family (point 4).",
         f"{len(first) + 2}. **Answers heaped on 5 and 10 points bring the false λ back.** The fit takes every answer as rounded to "
         f"the whole percent. With 54% of answers rounded to 5 or 10 points and 3% random answers, data without distortion are "
         f"recovered in {', '.join(f'{rnd_nolam[l]:.0%}' for l in LEVELS)} of datasets at low, as-fitted and high noise; the rest go "
@@ -465,7 +485,8 @@ def findings(res, ends, res_clipped=None):
         f"(low noise best). Strength runs only from 0 to 1.6 here, so there is little room to see the curve of the update.",
         f"{len(first) + 5}. **Population values are recovered.** Fitted medians are within {med_err:.2f} of the true ones "
         f"(natural scale, mean over replications, every condition). With censored ends the SD of logit λ in M6 is "
-        f"{lam_sd.min():.2f}–{lam_sd.max():.2f} across conditions (mean over replications) against {true_lam_sd:.2f} true.",
+        f"{lam_sd.min():.2f}–{lam_sd.max():.2f} with the matching noise family (mean over replications) against {true_lam_sd:.2f} "
+        f"true. Beta fitted to logit-normal data underestimates it: {lam_sd_wrong.min():.2f}–{lam_sd_wrong.max():.2f}.",
         "", "### The ends of the scale", "",
         f"Beta noise at the as-fitted level, fitted with Beta; {ends['rep'].nunique()} replications of {int(ends['generating'].nunique())} "
         f"generating models without distortion, each fitted as generated and with λ added. A negative AIC difference means "
