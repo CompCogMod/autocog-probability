@@ -1098,3 +1098,34 @@ Treating the base rate as answered rather than latent gives almost the same reli
 - **The recovery rates are for AIC on the marginal likelihood, and for nested pairs the penalty does the work.** When the smaller model of a nested pair generated the data, the larger model's log marginal likelihood is within about 1 of the smaller one's (median −0.83 to −0.13) and higher in 30–44% of datasets, so the 91–96% recovery of the simpler models comes from AIC's 2 points per parameter. The plan compares models by PSIS-LOO (§3.6), which has no fixed penalty and no rule for a difference near zero. Fixed in the write-up: point 2 now says so, and that only the large margins (the ends of the scale, the wrong noise family) carry over. Left open for George and Derek: whether to rerun some nested-null cells with PSIS-LOO and a stated ELPD/SE rule, and whether the plan needs a tie rule for nested models.
 - **The spread of λ is recovered only with the matching noise family.** Beta fitted to logit-normal data gives an SD of logit λ of 0.86–1.25 against 1.44 true. Fixed in point 6.
 - **Also noticed, corrected here:** the 5–95% priors come from the design-criteria document, not plan §3.4, which asks only for priors away from 50% (point 1 now says so). The 2026-12-09 entry's "Bayesian answers near 1% and 99%" is half right: evidence always points toward the event, so at the 5% prior the Bayesian answers are about 5–21%, and only the noise around them reaches the bottom of the scale; at the 95% prior they reach about 99%. Each cell has 6 replications, so the worst cell's 50% is 3 of 6 datasets (point 2 now says so).
+
+### 2026-12-10 — Held-out repeat test: which response-noise family fits people's answers?
+
+**Why.** The recovery simulation found that the noise family matters more than its level: the wrong family overturns the M1–M6 comparison. George asked how to tell noise families apart on human data without assuming an updating model. The study data already contain repeats: the same person shown the same prior and evidence more than once.
+
+**What.** `scripts/noise_family_repeats.py`, tests in `tests/test_noise_family_repeats.py`. A cell is one person × prior × log LR answered at least twice (round 0). Five studies: Augenblick 1a and 1b, Enke & Graeber A and B, Xie & Hayes 3 (11-point slider). Each cell's mean answer is free: it is integrated over a population distribution on a 120-point grid, estimated by EM without a shape, so no updating model enters. Around it, every family has the same answer process:
+- an exact copy of the previous answer to the cell;
+- heaping on 1, 5 or 10 points, with each answer scored as the interval it was rounded from (fixed 10-point grain for the slider);
+- lapses, capped at 20%.
+
+Families compared:
+- normal on the probability scale, truncated (a = 0);
+- Beta with constant precision (a = 1);
+- logit-normal (a = 2);
+- "general": Beta with precision φ0·[μ(1−μ)]^(1−a), a free in (−1, 5), so variance is about [μ(1−μ)]^a;
+- "general+S": as general, with the SD scaled by exp(c·|log LR|).
+
+Score: 5-fold cross-validation by person. Each held-out answer is predicted from the other answers in its cell. Differences are log scores summed over answers, with a paired SE over people. Simulation check (`--check`): answers simulated from each named family's fit to each study, same cells, then put through the same test. Output: `results/probability_updating/noise_family/` (`summary.md`, `scores.csv`, `params.csv`, `check.csv`; study-level only).
+
+**Fitting fix before the results.** The first full run alternated Nelder-Mead with 10 EM steps inside every evaluation, so the objective moved under the optimizer, and it had one start. It stopped early: general fitted worse than Beta on Augenblick 1a although it contains Beta, and on simulated logit-normal data its a went to the −1 bound. Fitting now alternates noise parameters (mixing distribution fixed) and EM to convergence, so the fit can only improve, with starts at a = 0, 1, 2 and 3 (two answer-process starts for the named families). In-sample, general now fits at least as well as Beta in every study; a test checks this. The simulation check went from 10 to 12 of 15 correct.
+
+**Found** (held-out difference from the best named family, SE in brackets):
+- **Enke & Graeber A** (500 people, 4,333 answers; the one study where the simulation check separates all three families with margins of 24–46): logit-normal is best. Beta is −60 (24) and probability-normal −105 (30). General fits a = 2.46 and scores +3 (13), with no gain from strength (−11 (23)). In the check, general recovered a = 1.49, 2.23 and 0.28 for Beta, logit-normal and probability-normal data.
+- **Augenblick 1b** agrees: logit-normal is best, Beta −10 (7), probability-normal −48 (15), general a = 1.88. The check was right for all three families, but the logit-normal-versus-Beta margin there is small (2.6 (8.8)).
+- **Augenblick 1a, Enke & Graeber B and Xie & Hayes 3 do not decide.** The check's margins are within about 1 SE, and it picked the wrong family in 3 cases (Beta data called logit-normal or probability-normal). The slider's 11 values carry almost no information about the shape.
+- **Strength-dependent spread** wins held-out in Enke & Graeber B (+62 (18), with general's a at the upper bound of 5) and leans that way in Augenblick 1a (+41 (26), c = 0.44). It loses in Augenblick 1b (−29 (35)) and Xie & Hayes 3 (−45 (10)). Mixed; and its fold fits are unstable (large SEs).
+- **The answer process is large.** Exact copies are 19–45% of repeat answers in the open-response studies (0 for the slider), and 5- and 10-point heaping takes 58–95% of answers. Lapse rates are 4–14%, and they trade off against the noise family (probability-normal in Enke & Graeber B fits 0.4%).
+
+**Caveats.** The repeats are not disguised, so copying may reflect memory of the earlier answer rather than the noise model; the copy component absorbs exact repeats but not near-repeats. Heaping is per answer, not a per-person trait. The free cell mean assumes a person's mean is the same across repeats (no learning between them). With 2–3 answers per cell, the shape is identified mostly by how spread changes with the mean across cells.
+
+**What it suggests, not decided.** Where the data can decide, the spread follows logit-normal (a ≈ 2), not probability-normal or constant-precision Beta. That is the noise family under which the recovery simulation's Beta fits went wrong, so the plan's model comparison should not use Beta noise by default. Whether the spread also grows with evidence strength is open. A pilot with disguised repeats spread over the scale, including items with the same Bayesian answer reached by different priors and strengths, would settle both.
